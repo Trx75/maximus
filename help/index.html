@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus — what this is and how to use it</title>
+<meta name="description" content="An overview of the Maximus desktop assistant: the window, the panels, the first conversation, and where everything is stored.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">start here</p>
+<h1>An assistant you can talk to, on your own machine</h1>
+<p class="lede">
+  Maximus is a desktop assistant that runs on your computer. You speak to it or type to it, it answers
+  out loud or on screen, and — only when you say yes — it opens a browser page or runs a command for
+  you. It keeps notes about what it learns from you, and it can do its reading and tidying at night,
+  when nobody is using the machine.
+</p>
+
+<h2 id="what-it-is">What it is, plainly</h2>
+<p>
+  There are two parts. A <b>window</b> is what you see: the conversation, the buttons, the panels.
+  Behind it runs a <b>local process</b> that does the work — it listens to the microphone, talks to
+  the model that writes the answers, remembers things, and runs the scheduled jobs. The window and
+  the process live on the same machine and only talk to each other; nothing in between is a website
+  and nothing needs an account.
+</p>
+<p>
+  The part that decides how good the answers are — the <b>model</b> — is not built in. You choose it.
+  It can be a program running on this machine, in which case your words never leave, or a company's
+  service on the internet, in which case they do. That choice is one setting, and it is the most
+  important one in the application: see <a href="engine.html">the engine</a>.
+</p>
+<p>
+  The parts that can <i>act</i> do not all come switched on. The browser ships on — but every page it
+  is about to open is asked about first, and what it opens is its own browser, not the one you use.
+  The one server a packaged build starts on its own is the mail and calendar server the installation
+  carries: it arrives with <i>no account of yours</i>, so it has nothing to read until you add one, and
+  the servers panel is where it goes off. Running a command is off in a fresh installation until you
+  switch it on. The part that writes into your memory on its own is off too. Nothing in this
+  application acts on anything of yours before you have given it something to act on.
+</p>
+
+<div class="callout">
+  <p>
+    A fresh install answers with a local model, listens only when you press the microphone, does not
+    touch your files or your browser, and does not run overnight. The one server it starts by itself
+    holds no account until you add one. Everything else is something you switch on, and every switch
+    is described in <a href="settings.html">the settings reference</a>.
+  </p>
+</div>
+
+<h2 id="window">The window</h2>
+<p>
+  The top of the window is a row of small chips. Each one reports something the process actually
+  measured, and the ones that are buttons change something. Hover any of them — or press
+  <kbd>Tab</kbd> until it is highlighted — and a bubble appears explaining what it means and what
+  changing it costs. <b>Every control in this application has one of those bubbles.</b> If you ever
+  wonder what a button does, that bubble is the answer written by the people who built it, and the
+  same sentence appears next to the setting in the reference. A bubble goes away when you click:
+  pressing something is an answer, not a question, and the pointer resting on a control is not the
+  same as asking about it. It comes back when you move the pointer off and return, or when you reach
+  the control again with <kbd>Tab</kbd> — and a text field you clicked into stays quiet while you
+  type in it.
+</p>
+
+<table>
+  <caption class="sr-only">What each chip in the top bar means</caption>
+  <thead>
+    <tr><th>chip</th><th>what it tells you</th><th>what clicking it does</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>the first one, with a dot</td>
+      <td>whether this window is connected to the process. If it is not, what you type goes nowhere.</td>
+      <td>nothing — it reports</td>
+    </tr>
+    <tr>
+      <td>the model name</td>
+      <td>the model the engine says it is running, and how much conversation it can hold at once.</td>
+      <td>nothing — it reports. Choosing the model is a setting.</td>
+    </tr>
+    <tr>
+      <td>microphone</td>
+      <td>whether the microphone is open, and what state the voice pipeline is in.</td>
+      <td>opens or closes the microphone. Nothing is captured until you do. While it reads
+        <i>speaking</i> it is a different button: clicking it stops the sentence being read aloud and
+        nothing else — the microphone stays open, the answer stays on the screen, and the label goes
+        back to what it said before the sentence started.</td>
+    </tr>
+    <tr>
+      <td>the language box</td>
+      <td>the language of the spoken conversation: what the recogniser expects, which voice answers.</td>
+      <td>changes it. The list is the voices this machine actually has.</td>
+    </tr>
+    <tr>
+      <td>show windows</td>
+      <td>whether the assistant's own work gets a window on this screen — a command console, a browser page.</td>
+      <td>flips it, for the next command and the next browser launch.</td>
+    </tr>
+    <tr>
+      <td>tools</td>
+      <td>how many tool servers this build knows about, and how many answered.</td>
+      <td>opens the panel where you add one. See <a href="tools.html">tools and approvals</a>.</td>
+    </tr>
+    <tr>
+      <td>memory</td>
+      <td>what it remembers about you.</td>
+      <td>opens the memory panel. See <a href="memory.html">memory</a>.</td>
+    </tr>
+    <tr>
+      <td>dream</td>
+      <td>the overnight pass, and how many memories it would like to keep and has not been allowed to.</td>
+      <td>opens the journal. See <a href="dream.html">the dream journal</a>.</td>
+    </tr>
+    <tr>
+      <td>scheduled jobs</td>
+      <td>how many scheduled jobs are enabled, and whether any run ended in error.</td>
+      <td>opens the schedule. See <a href="jobs.html">scheduled jobs</a>.</td>
+    </tr>
+    <tr>
+      <td>jobs queue</td>
+      <td>how many jobs you have sent to a background worker with the <b>Send to jobs queue</b>
+        button, how many are working at once — the dot turns amber while any worker runs — and how
+        many are waiting for a free worker.</td>
+      <td>opens the queue. The box at the top of the panel sets how many jobs may work at the same
+        time: a job sent while every seat is taken waits <i>paused</i> and restarts on its own as a
+        seat opens. Each row says what became of its job, and <b>load</b> opens that worker's own
+        conversation in the panel you are typing in — the same load the history panel offers. When
+        a job finishes, fails, is cancelled, or stops at a tool approval that needs you, a band
+        above the transcript says so.</td>
+    </tr>
+    <tr>
+      <td>skills</td>
+      <td>the standing instructions you wrote, and how many of them actually reach an answer.</td>
+      <td>opens the skills panel. See <a href="skills.html">skills</a>.</td>
+    </tr>
+    <tr>
+      <td>history</td>
+      <td>nothing until you press it — it reports no count in the bar.</td>
+      <td>opens the list of conversations this machine has kept, most recently used first, with what
+        was said in each. From there you can go back and continue an older one, write one out as a
+        markdown file, or remove one for good — which takes its messages, the copies of any files
+        attached to it and anything the overnight pass had not read yet. The conversation you are
+        typing into is marked and is refused for deletion. See
+        <a href="history.html">conversation history</a>.</td>
+    </tr>
+    <tr>
+      <td>documents</td>
+      <td>how many folders this assistant is allowed to read — and <i>walking</i> while one of them
+        is being indexed.</td>
+      <td>opens the drawer that manages them: adding a folder, walking and indexing, every file's
+        own page, and the night clock. It never touches the files themselves — only the index. See
+        <a href="documents.html">your documents</a>.</td>
+    </tr>
+    <tr>
+      <td>map</td>
+      <td>nothing until you press it — it reports no count in the bar.</td>
+      <td>draws the same corpus as a sky — one star per indexed file, gathered by a clustering
+        into galaxies, each galaxy wearing one hue of the rainbow (violet the largest, reddening
+        to the smallest) and grey for the field stars no galaxy claimed —
+        and its keywords box searches the corpus by meaning — with a small cosine-floor box that
+        decides which of the ranked files are drawn, so the plotted count answers your filter.
+        Clicking a star opens that file with the Windows app bound to its extension. See
+        <a href="map.html">the map of your corpus</a>.</td>
+    </tr>
+    <tr>
+      <td>settings</td>
+      <td>everything this process will let you change.</td>
+      <td>opens the settings panel.</td>
+    </tr>
+    <tr>
+      <td>help</td>
+      <td>this page.</td>
+      <td>opens the help in your own browser, so you can leave it open beside the window.</td>
+    </tr>
+    <tr>
+      <td>about</td>
+      <td>nothing until you press it — it reports no count in the bar.</td>
+      <td>opens the panel that says which build this is: the version each manifest declares, the date
+        this build can honestly name and how it knows it, who made it, and the licence report naming
+        every piece of software it is assembled from. See <a href="about.html">about this build</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Below the chips is the conversation. At the bottom is the box you type in: <kbd>Enter</kbd> sends,
+  <kbd>Shift</kbd>+<kbd>Enter</kbd> makes a new line, and <kbd>Esc</kbd> stops an answer that is being
+  written. While the box holds words a <b>cross</b> appears at its right edge, and clicking it empties
+  the box and nothing else — the files you picked for that message keep their own <b>Remove</b> buttons,
+  and <kbd>Esc</kbd> is not the same control. Next to it are <b>Attach</b> (puts a file in front of the
+  message you are writing — a copy of it, never your original, and nothing reads it until a tool is
+  asked to: see <a href="privacy.html#attached">a file you attached</a>), <b>new conversation</b> (a
+  boundary, not a delete — the messages stay and the overnight pass reads them; what you had typed but
+  not sent goes with the conversation that closed, because it was written for that one) and
+  <b>Show thinking</b> (the model's own working notes, on the answers that have them, for as long as this
+  window keeps them — see <a href="privacy.html#reasoning">the model's own notes</a>), and immediately
+  beside it an <b>effort</b> picker (how much private thinking the engine is asked for before it
+  answers — the same setting as the <b>reasoning effort</b> row in
+  <a href="settings.html">the settings panel</a>, chosen from the engine's own list; it changes the
+  next answer you send, never the one being written when you pick),
+  <b>suggest a skill</b> (it asks the model to turn this conversation into a standing instruction you
+  can keep or throw away),
+  <b>Send to jobs queue</b> (the words in the box go to a background worker — it works with this
+  build's permissions and enabled skills and answers in a conversation of its own, never this one;
+  when every worker is busy the job waits <i>paused</i> and starts again on its own as a seat
+  opens, and the <b>jobs queue</b> chip is where those jobs live)
+</p>
+
+<h2 id="first">A first conversation</h2>
+<ol>
+  <li>Start the application. The first chip turns green when the window finds the process; until then
+    the typing box says it is waiting.</li>
+  <li>Type a question and press <kbd>Enter</kbd>. The answer arrives a piece at a time — you do not
+    wait for the whole thing.</li>
+  <li>If you want to talk instead of type, press the microphone chip. It opens the microphone and
+    nothing is captured before that. Say your name if the wake word is on, then ask.</li>
+  <li>If the assistant wants to do something rather than say something — open a page, run a command —
+    a card appears in the window asking you. It says which tool, what arguments, and how long it will
+    wait for you. Letting the timer run out is a refusal.</li>
+  <li>Open the memory panel now and then, and read what it wrote about you. You can correct it or
+    forget it there.</li>
+</ol>
+
+<h2 id="features">What it can do for you</h2>
+<ul class="cards">
+  <li><a href="engine.html"><b>Choose the engine</b><span>Which program writes the answers: a local
+    server, Ollama, or a cloud API — and what each one means for what leaves this
+    computer.</span></a></li>
+  <li><a href="voice.html"><b>Talk to it</b><span>The microphone, the wake word, the language, how
+    speech is recognised, and which voice reads the reply.</span></a></li>
+  <li><a href="memory.html"><b>Let it remember</b><span>The notes it keeps about you, where they came
+    from, and how to correct or delete one.</span></a></li>
+  <li><a href="dream.html"><b>Work overnight</b><span>The consolidation pass that reads your
+    conversations and proposes what is worth keeping.</span></a></li>
+  <li><a href="jobs.html"><b>Put things on a schedule</b><span>A summary each morning, a check each
+    Friday — and what those runs actually did.</span></a></li>
+  <li><a href="skills.html"><b>Teach it your habits</b><span>Standing instructions in files you write,
+    or ones suggested from a conversation.</span></a></li>
+  <li><a href="tools.html"><b>Let it act</b><span>Browsers, commands, tool servers — and the approval
+    card that decides each one.</span></a></li>
+  <li><a href="privacy.html"><b>What leaves this machine</b><span>Where your conversations, notes and
+    keys are stored, and what is sent to a model.</span></a></li>
+  <li><a href="settings.html"><b>Every setting</b><span>All of them, with their defaults, their limits
+    and when a change lands.</span></a></li>
+  <li><a href="troubleshooting.html"><b>When something does not happen</b><span>No window, no sound,
+    bad recognition, a setting that will not move.</span></a></li>
+</ul>
+
+<h2 id="two-ideas">Two ideas worth having before you change anything</h2>
+<h3>Some changes land now, some land at the next start</h3>
+<p>
+  A setting that the running process can re-read takes effect on the next turn. A setting that is
+  read once when the process starts — the microphone device, the port, the data directory — is saved
+  as a plan: written now, used by the next start. The panel says which of the two it is, in the
+  bubble on that row and in the line it answers you with, and when something is waiting it offers a
+  <b>restart now</b> button. Nothing restarts itself.
+</p>
+<h3>What leaves the machine is decided by choices you make, not by the interface</h3>
+<p>
+  The engine decides whether your conversation goes to another company. The voice settings decide the
+  same question for your voice: recognition can happen on this machine, and so can speech — the
+  default engine reads a voice file that lives in your own data directory, and <code>system</code>
+  uses the voices installed in Windows. The tools decide whether a page you open or a command that
+  runs can reach the internet. And a tool server you add as an <b>address</b> decides it for that
+  server: it is dialled as soon as the row exists, before any tool call is made through it. Everything
+  else — the transcript, the notes, the settings, the log —
+  is a file on this disk. <a href="privacy.html">Privacy and your files</a> lists every one of them.
+</p>
+
+<h2 id="starting">Starting, restarting and stopping</h2>
+<p>
+  In a portable installation, run <code>start.ps1</code> from inside its folder. It checks the things
+  this bundle needs from the machine, prints what it found — <code>ok</code>, <code>warn</code>,
+  <code>FAIL</code> — and then starts the application. It changes nothing outside the data directory
+  and it never prints a key: a credential is reported by name and by whether it is set. Useful forms
+  of it:
+</p>
+<ul>
+  <li><code>.\start.ps1 -CheckOnly</code> — check and stop, without starting.</li>
+  <li><code>.\start.ps1 -Engine ollama -Model qwen3:14b</code> — start against another engine.</li>
+  <li><code>.\start.ps1 -DataDir D:\maximus-test</code> — a throwaway store, so trying it out cannot
+    touch what you already have.</li>
+  <li><code>.\start.ps1 -NoBrowser</code> — start with no tool servers at all.</li>
+</ul>
+<p>
+  Closing the window stops the process with it. If the settings panel has told you something is
+  waiting for a start, the <b>restart now</b> button in that panel does it for you: the conversation
+  on screen goes back to what is stored, a run in progress stops, and nothing is deleted.
+</p>
+
+<h2 id="files">Where your things are</h2>
+<p>
+  One directory holds everything this program writes. By default it is
+  <code>%LOCALAPPDATA%\Maximus</code>, and it is a setting — <code>paths.data_dir</code> — that can
+  only be changed in <code>config.toml</code>, not from the panel, because moving it while the process
+  runs would mean writing half of a database into each of two places. Inside it: the database with
+  the conversations and the notes, <code>settings.json</code> with what you changed,
+  <code>config.toml</code> if you wrote one, the log under <code>logs\</code>, your skills under
+  <code>skills\</code>, the copies of files you attached under <code>attachments\</code>, and the
+  speech models under <code>models\whisper\</code>. Deleting that directory is the complete uninstall.
+</p>
+
+<div class="callout warn">
+  <p>
+    <code>settings.json</code> holds an API key in plain text, because it is the only place this build
+    can remember a value from one start to the next. It is never sent back to the window and never
+    written to a log line — but it is a file, and a file is readable by anyone who can read your
+    profile. That is the honest description of the trade, and it is on the
+    <a href="privacy.html">privacy page</a> rather than hidden in a footnote.
+  </p>
+</div>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

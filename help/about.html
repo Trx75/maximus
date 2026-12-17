@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — about this build: its version, its date, what it is made of</title>
+<meta name="description" content="What the About button shows: the version each manifest declares, the date this build can honestly name and how it knows it, who made it, and the licence report naming every piece of software it is assembled from.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">which build this is</p>
+<h1>About this build</h1>
+<p class="lede">
+  Maximus has no installer, no update channel and no store page, so the three questions you can
+  usually answer about a program — which version is this, when was it made, what is it made of — have
+  nowhere else to be answered. The <b>about</b> button answers them by reading, in front of you, the
+  files this build actually carries. It does not remember them from an earlier look, and it does not
+  improve them.
+</p>
+
+<h2 id="button">The button</h2>
+<p>
+  It sits in the top bar, to the right of <b>help</b>. Opening it changes nothing: the panel reads
+  files and shows what it found. Two things it can do to the machine, and both say so before you
+  press them:
+</p>
+<dl class="settings">
+  <dt>read again</dt>
+  <dd><p class="why">Asks the running process to open its own files a second time. This is the button
+    that notices a rebuild: a licence report regenerated while this window was open, or a version
+    bumped in a manifest, shows up on the next press rather than on the next launch.</p></dd>
+  <dt>open the full report</dt>
+  <dd><p class="why">Hands the licence report to whatever your machine opens a markdown file with. The
+    panel then prints one line saying what happened — the file it handed over, or why it did not. A
+    button that went quiet would be indistinguishable from a click that was dropped.</p></dd>
+</dl>
+<p>
+  <kbd>Esc</kbd> closes the panel from anywhere in the window.
+</p>
+
+<h2 id="versions">The four version numbers</h2>
+<p>
+  Four files declare a version, and all four are shown: the backend's <code>pyproject.toml</code>, the
+  window's <code>package.json</code>, its <code>tauri.conf.json</code> and the shell's
+  <code>Cargo.toml</code>. Different hands edit them, and the day they disagree the disagreement is
+  the answer rather than a mistake to hide — a single number on the screen would be a guess about
+  which half was rebuilt. A row with no version prints why instead of printing nothing: either the
+  file is not in this build, which is normal for a packaged copy, or it declares a version this build
+  could not read, which is not.
+</p>
+
+<h2 id="date">The date, and why it says how it knows</h2>
+<p>
+  This is the part of the panel that could easily have been a lie, so it names the route it took.
+  There are three, and they are not interchangeable:
+</p>
+<table>
+  <thead>
+    <tr><th>the route</th><th>what it can say</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>a stamped build</td>
+      <td>a <code>build-info.json</code> written at build time beside the executable. This is the only
+        route that can name the moment the software was <i>made</i>, because it is the only one taken
+        while it was being made.</td>
+    </tr>
+    <tr>
+      <td>a source checkout</td>
+      <td>the newest commit, the date that commit was written, how many commits the history holds, and
+        whether the working tree currently holds changes this build does not contain. It is labelled a
+        checkout. A commit date is a date about the files, and printing it under a "built" label would
+        describe something that did not happen.</td>
+    </tr>
+    <tr>
+      <td>neither</td>
+      <td>the panel says it cannot name the moment this build was made, and names the file it looked
+        for and where it looked.</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  What is never used is a file's modification time. That is the moment a folder was copied onto this
+  disk, and a panel that showed it would report a different date to everyone who moved the folder —
+  which is the mistake this whole feature exists to avoid. Dates are printed with the UTC offset they
+  arrived with, because 03:14 +02:00 and 03:14 Z are eleven hours apart.
+</p>
+
+<h2 id="credits">Who made it</h2>
+<p>
+  Three groups, because the ask was three groups. <b>trx75</b> set out what Maximus should be, decided
+  what it is allowed to do, and is the person who answers for it. <b>The AI agents</b> — Claude Code
+  sessions driven by that person, and the models that ran inside them — wrote, reviewed and tested
+  most of this code; every decision in <code>docs/DECISIONS.md</code> was argued with an agent and
+  taken by the person. <b>The open-source models</b> are what the answers come from: Maximus ships no
+  model of its own, and the speech-to-text comes from Whisper — the shipped recogniser, whose
+  <code>base</code> weights an installable build carries.
+</p>
+
+<h2 id="licences">What it is built from</h2>
+<p>
+  Several hundred components. They do not fit in a drawer, and scrolling them would bury the handful
+  that carry an obligation, so the panel puts the counts first:
+</p>
+<ul>
+  <li><b>the counts</b> — Python packages, npm packages, crates compiled into the shell, how many are
+    permissively licensed, how many carry an obligation, how many were written for this project, and
+    how many could not be read here. A packaged build counts its Python twice, because it carries it
+    twice: the sidecar's own packages, and the separate interpreter the two tool servers run out of
+    under <code>tools\mcp\python</code>. Neither report can see the other environment from inside it,
+    which is why they are counted apart rather than added up.</li>
+  <li><b>the rows that carry an obligation</b>, named one by one with their licence and, where the
+    report says it, which package pulled them in.</li>
+  <li><b>the reasons behind an unread count.</b> "164 could not be read" without them reads as a legal
+    problem; with them it is the ordinary measurement it is — most of those packages are simply not in
+    the local registry cache, and some are pinned at a version that was never unpacked on this
+    machine.</li>
+</ul>
+<p>
+  Those numbers are not re-counted when you open the panel. They come from the report this build
+  carries — <code>LICENSES.md</code> in a checkout, <code>THIRD-PARTY-NOTICES.md</code> in a bundle —
+  and the panel prints the file's name and the moment that file was measured. Re-counting would take a
+  walk over 400 crates and a virtualenv, a packaged build has no virtualenv to walk, and the numbers
+  you should see are the ones taken when the build was made, not the ones this machine happens to have
+  today. If the report is there but has no machine-readable block, the panel says it is stale and names
+  the script that regenerates it, rather than showing you zeroes.
+</p>
+
+<h2 id="not">What this page is not</h2>
+<ul>
+  <li><b>Not a changelog.</b> There are no release notes and no version history in the window. In a
+    source checkout the commit is a pointer, and the history behind it is one command away; in a
+    bundle there is no history to point at, and the panel says so.</li>
+  <li><b>Not a check for a newer version.</b> Nothing in Maximus asks the network whether an update
+    exists, and this panel is no exception. It cannot tell you that you are behind.</li>
+  <li><b>Not a scan of your machine.</b> The component list belongs to the build, not to whatever is
+    installed where you happen to be running it.</li>
+</ul>
+
+<p>
+  Related: <a href="privacy.html">where these files are and what leaves the machine</a>,
+  <a href="engine.html">the models the answers come from</a>, and
+  <a href="troubleshooting.html">when the version numbers disagree</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

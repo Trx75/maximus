@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — skills: the standing instructions you write</title>
+<meta name="description" content="What a skill is, how one is activated and injected into every answer, how a conversation becomes one, how one is fetched from somebody else's repository and updated, and why an activated skill sometimes changes nothing.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">teaching it your habits</p>
+<h1>Skills</h1>
+<p class="lede">
+  A skill is a short standing instruction you wrote: "when I ask for a summary, write it as three
+  bullets and no preamble", "check the calendar before proposing a time". It is not a plugin and it
+  runs no code. It is text that is placed in front of the model on every turn, for as long as you keep
+  it switched on.
+</p>
+
+<h2 id="difference">Skill, memory, job — three different things</h2>
+<table>
+  <caption class="sr-only">The three ways the assistant can be told something in advance</caption>
+  <thead><tr><th></th><th>what it is</th><th>when it applies</th></tr></thead>
+  <tbody>
+    <tr><td><b>skill</b></td><td>an instruction you wrote</td><td>every turn, while it is activated</td></tr>
+    <tr><td><b>memory</b></td><td>a fact about you, often inferred</td><td>when it is read back into an answer</td></tr>
+    <tr><td><b>job</b></td><td>a question on a schedule</td><td>when the clock says so</td></tr>
+  </tbody>
+</table>
+<p>
+  If you want the assistant to <i>know</i> something, that is memory. If you want it to
+  <i>behave</i> a certain way, that is a skill. If you want it to <i>do</i> something at 09:00, that is
+  a job.
+</p>
+
+<h2 id="write">Writing one</h2>
+<p>
+  Press <b>skills</b> in the top bar and write it there: a name, a one-line summary of what it is for,
+  and the instruction itself. A skill is stored as a file under your data directory, in the directory
+  named by <code>skills.dir</code>, which means you can also write one in a text editor and it will
+  appear in the panel. The panel lists what the directory holds, and if a file cannot be read it says
+  so rather than showing a shorter list in silence.
+</p>
+
+<h2 id="reading">Reading the list back</h2>
+<p>
+  A row shows the name, where the skill came from, and the instruction itself in mono — the words the
+  model reads, not a shorter version of them written for the screen. An instruction longer than 240
+  characters arrives folded: the row prints its beginning, cut back to a whole word rather than through
+  one, and the button under it names how long the whole thing is. <b>show the whole instruction</b>
+  prints the rest under the row; <b>fold it back</b> puts the row back where it started. A short
+  instruction is printed whole and gets no button, because a control that could only do nothing is
+  decoration.
+</p>
+<p>
+  The fold is this window's view, and nothing more. Pressing it sends nothing at all, and the
+  instruction that reaches a turn is the file's — whole, whether the row on your screen is open or shut.
+  The one place a skill's own length does anything to an answer is the block budget, under
+  <a href="#activate">Activated</a> below.
+</p>
+
+<h2 id="distil">Turning a conversation into one</h2>
+<p>
+  This is the button under the typing box that says <b>suggest a skill</b>. It asks the model to read
+  the conversation you have just had and propose the standing instruction that follows from it. What
+  happens next matters more than the button:
+</p>
+<ol>
+  <li>The Skills panel opens with the proposal — the name, the summary, the instruction, and which
+    conversation it came from.</li>
+  <li><b>Nothing has been saved.</b> The proposal is a draft, and the text you see is what you can
+    edit before deciding.</li>
+  <li><b>save as a skill</b> writes the file. <b>throw it away</b> discards it, and nothing is kept on
+    the process in the meantime — the proposal is not held on the server waiting for you.</li>
+</ol>
+<p>
+  The button is greyed when it cannot work, and the bubble says why: an answer being written, or a
+  conversation with nothing in it to read. It stays visible rather than disappearing, because the reason
+  is worth reading.
+</p>
+<p>
+  The read is bounded: <code>skills.distill_max_messages</code> how many messages of the conversation
+  it may look at, <code>skills.distill_max_tokens</code> how long the proposal may be, and
+  <code>skills.distill_timeout_s</code> how long it may take. A long conversation costs a long read.
+</p>
+
+<h2 id="activate">Activated, and why "switched it on and nothing changed" happens</h2>
+<p>
+  A skill only changes an answer when it is <b>activated</b>. The chip in the top bar counts activated
+  skills, not written ones, because a written-but-unactivated skill changes nothing about the next
+  answer.
+</p>
+<p>
+  Two things can still stop an activated skill from reaching the model, and both are visible:
+</p>
+<ul>
+  <li><b>It did not fit.</b> All activated skills are placed into one block of text that is cut at
+    <code>skills.max_context_chars</code>. If the block overflows, the overflow is left out and the chip
+    says <i>N left out</i>. Nothing about a skill's own length is limited — a long skill is saved, listed
+    and kept, and this is the one place where its length does anything. The fixes are to raise
+    <code>skills.max_context_chars</code> (it takes effect on the next turn), to shorten a skill, or to
+    switch one off; switching on more does not help.</li>
+  <li><b>The file could not be read.</b> The chip shows a red dot, and the panel names the file. This is
+    the case where what the panel lists is not what the directory holds, so it is marked rather than
+    smoothed over.</li>
+</ul>
+<p>
+  A skill that is switched off gets no dot at all: that is your choice, not a fault.
+</p>
+
+<h2 id="downloaded">Skills from somebody else's repository</h2>
+<p>
+  The panel can ask a public index of skills for a keyword, and fetch the one skill you pick out of the
+  repository it names. The search writes nothing: it is a question, and its answers belong to the
+  window that asked — they are gone when that window reconnects. The install is the step that touches
+  your disk, and it files the skill <b>switched off</b>. Nothing reaches a turn until you press
+  activate on the row.
+</p>
+<p>
+  A downloaded row carries a <code>downloaded</code> chip and the address it came out of, spelled
+  <code>publisher/repo@skill-name</code>. That address is what its <b>update</b> button re-fetches
+  from, and it is the only kind of row that has an update button: a skill you wrote has no upstream, so
+  there is nothing to update it from and its text is yours to edit.
+</p>
+<p>An update has three possible outcomes, and it says which one it was:</p>
+<ul>
+  <li><b>Nothing was changed.</b> Their file is byte for byte what this machine installed, so nothing is
+    written. The refusal quotes the digest it compared.</li>
+  <li><b>Refused.</b> The text on this machine is no longer the text that was fetched — you edited it.
+    An update would replace your words with theirs, so it stops instead, and tells you to delete the
+    skill and install it again if you want their version.</li>
+  <li><b>Updated, and switched off.</b> Their text is newer, so it replaces the record — and the skill
+    stops being in effect, because the words you activated are not the words on disk any more.
+    Activating it again is the confirmation.</li>
+</ul>
+<p>
+  Whatever came with the skill besides its instructions is counted and not read: the row says
+  <i>N other file(s) came with it</i>, and the application never opens them, never runs them and never
+  shows you what is in them. Their own folder is kept in a <code>skill-sources</code> directory beside
+  your skills rather than inside them, because the directory the assistant reads its standing
+  instructions from should hold only files you own. Deleting the skill removes both together.
+</p>
+<p>
+  The search and the fetch are carried out by a separate program — the pinned <code>skills</code>
+  command line tool that this application ships with — and a fetch clones with <code>git</code>, so both
+  need the network. The search box names the program it found when the application started; if it says
+  there is none, the panel still writes skills by hand and nothing else about it changes.
+</p>
+
+<h2 id="settings">The settings</h2>
+<dl class="settings">
+  <dt><code>skills.enabled</code></dt>
+  <dd><p class="why">Whether skills are injected at all. Off, the panel still lists them and the clock
+    is held back from every turn. Read at launch, so it waits for the next start.</p>
+    <p class="facts">default on · takes effect at the next start</p></dd>
+  <dt><code>skills.dir</code></dt>
+  <dd><p class="why">Where the files live. Empty means a <code>skills</code> folder inside your data
+    directory. Read at launch.</p>
+    <p class="facts">default empty · takes effect at the next start</p></dd>
+  <dt><code>skills.max_context_chars</code></dt>
+  <dd><p class="why">The size of the block the activated skills share. The number the chip quotes when
+    it says something was left out. It is the only length that does anything: a skill of any size is
+    saved and listed, and this is the number that decides whether the next turn carries it.</p>
+    <p class="facts">default 4000 characters · 200 to 32000 · changes on the next turn</p></dd>
+  <dt><code>skills.distill_max_messages</code> · <code>skills.distill_max_tokens</code> ·
+    <code>skills.distill_timeout_s</code></dt>
+  <dd><p class="why">The three bounds on suggesting a skill from a conversation: how much it may read,
+    how much it may write, and how long it may take.</p>
+    <p class="facts">defaults 40 messages · 1200 tokens · 120 seconds</p></dd>
+  <dt><code>skills.cli_path</code> · <code>skills.node_path</code></dt>
+  <dd><p class="why">Which program the panel runs to search the index and fetch a skill, and which node
+    runtime runs it. Empty means: the copy this application shipped, then the copy in the development
+    checkout, then the node on your PATH. They are restart-required because they decide what executes on
+    this machine — changing one mid-session would be a way to run a different program without anyone
+    restarting the assistant.</p>
+    <p class="facts">default empty · takes effect at the next start</p></dd>
+  <dt><code>skills.search_timeout_s</code> · <code>skills.fetch_timeout_s</code></dt>
+  <dd><p class="why">How long one search, and one fetch, may take before they are given up on. A fetch
+    clones a repository, so it is allowed longer by design; a repository that does not exist behaves
+    exactly like one that is slow, which is why these are bounds and not suggestions.</p>
+    <p class="facts">defaults 30 seconds · 120 seconds</p></dd>
+</dl>
+
+<div class="callout">
+  <p>
+    A skill is text, and text is not a sandbox. An activated skill is placed in front of every answer,
+    so anything written there shapes everything the assistant does — including which tools it thinks it
+    is allowed to reach for. Write them the way you would write instructions to a person who has access
+    to your machine, and keep the ones that came from a conversation to something you would actually
+    say out loud.
+  </p>
+  <p>
+    A downloaded skill is the same kind of text, written by somebody who has never met you and whose
+    repository this application has not checked. Installing it switches it off, updating it switches it
+    off again when the words changed, and the row says whose repository it came out of — reading it
+    before you activate it is what those two steps are there to make you do.
+  </p>
+</div>
+
+<p>
+  Related: <a href="memory.html">memory</a>, <a href="jobs.html">jobs</a>, and
+  <a href="settings.html">the settings reference</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

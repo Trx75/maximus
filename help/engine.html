@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — choosing the engine that answers</title>
+<meta name="description" content="What the inference engine setting does, the five engines Maximus can talk to, what each one sends off the machine, and how to switch.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">the most important choice</p>
+<h1>The engine that writes the answers</h1>
+<p class="lede">
+  Maximus does not contain a model. It asks one. Which one it asks — and whether that one lives on
+  this machine or in someone else's data centre — is a single setting, and it changes the meaning of
+  every other sentence in this help.
+</p>
+
+<h2 id="idea">The idea in one paragraph</h2>
+<p>
+  When you send a message, the local process assembles what the model needs — your words, the
+  conversation so far, the notes it remembers, the instructions it works under — and sends that to an
+  <b>engine</b>: a program that answers the question and returns text. If the engine is a program on
+  this machine, the assembly never leaves. If the engine is a company's service, the assembly is what
+  that company receives. The interface looks identical either way; only the address differs.
+</p>
+
+<h2 id="engines">The five engines</h2>
+<table>
+  <caption class="sr-only">The engines, what they are, and where your words go</caption>
+  <thead>
+    <tr><th>setting value</th><th>what it is</th><th>where your words go</th><th>what you must have running</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>strata</code> <span class="badge">the default</span></td>
+      <td>the local inference server this application was built against.</td>
+      <td>nowhere. It is asked on this machine, on a loopback address only this computer can reach.</td>
+      <td>the server, answering on 127.0.0.1:8080.</td>
+    </tr>
+    <tr>
+      <td><code>ollama</code></td>
+      <td>Ollama, on its own address, using its own request shape.</td>
+      <td>nowhere, unless you point it at somebody else's Ollama.</td>
+      <td>Ollama running locally, with a model pulled into it.</td>
+    </tr>
+    <tr>
+      <td><code>custom</code></td>
+      <td>any server that speaks the OpenAI request shape: llama.cpp's own server, vLLM, a company
+        gateway. You name the address.</td>
+      <td>wherever the address you typed says. That is why it is its own value and not another
+        spelling of <code>openai</code>: the panel has to be able to tell you which address a key is
+        about to be sent to.</td>
+      <td>that server, and an address in <code>llm.base_url</code>. Without one it is refused rather
+        than guessed.</td>
+    </tr>
+    <tr>
+      <td><code>anthropic</code></td>
+      <td>Anthropic's API, using its Messages shape.</td>
+      <td><b>to Anthropic.</b> Your message, the conversation and the notes it recalls are sent to
+        them.</td>
+      <td>an API key from them, and an internet connection.</td>
+    </tr>
+    <tr>
+      <td><code>openai</code></td>
+      <td>OpenAI's API, using its chat-completions shape.</td>
+      <td><b>to OpenAI.</b> The same as above, to a different company.</td>
+      <td>an API key from them, and an internet connection.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <p>
+    Switching to a cloud engine is a decision about your data, not about quality. Everything the
+    assistant can see at that moment goes: what you just typed, the conversation it is holding, the
+    notes it remembers about you, and the text of any file or page a tool just read. If you are
+    weighing a local model against a cloud one, weigh that sentence first.
+  </p>
+</div>
+
+<h2 id="switch">Switching engine</h2>
+<ol>
+  <li>Open <b>settings</b> in the top bar and find the <b>inference engine</b> row. It is a list, not
+    a box, because the accepted values are fixed.</li>
+  <li>Pick one. If it is a cloud engine, fill in <b>engine API key</b> in the same section: type it,
+    press the row's apply button, and the box empties itself — the value is stored, and what the row
+    shows afterwards is that a key is set, never the key.</li>
+  <li>Leave <b>engine endpoint</b> empty unless you have a reason. Empty means "the address this
+    engine uses", which is written down in the program rather than guessed at the moment of the
+    request, so the panel, the log and the request all name the same place.</li>
+  <li>Leave <b>model</b> empty the first time. Empty means "ask the server which models it has and use
+    what it reports", which is what a local server with one model loaded expects. The chip in the top
+    bar then shows the name the server gave, and that is the answer to "which model am I actually
+    talking to".</li>
+  <li>Type a question. The change lands on the next turn: an answer that was already being written
+    keeps the engine it started on.</li>
+  <li>Want the answer now rather than on the next turn? Press <b>test connection</b> at the foot of
+    the section. It asks the endpoint these rows name, and reports what came back: the engine, the
+    address, the model it found there, how long it took, and the server's own words when it had any.
+    It changes nothing, and it can only reach the endpoint this process is already configured with —
+    there is no box in it for an address to try instead.</li>
+</ol>
+
+<h2 id="dial">The dials, and what each one is really for</h2>
+<dl class="settings">
+  <dt><code>llm.temperature</code></dt>
+  <dd>
+    <p class="why">How much the model is allowed to vary. Low is steadier and more literal, which is
+    what you want for a command or a summary; high is more varied, which is what you want for
+    wording. It is not a "be smarter" dial, and the default is deliberately in the middle.</p>
+    <p class="facts">default 0.6 · from 0 to 2</p>
+  </dd>
+
+  <dt><code>llm.top_p</code></dt>
+  <dd>
+    <p class="why">A second, overlapping way to limit variety. Leave it empty unless you know which
+    of the two dials you want to turn — setting both makes the result harder to predict, not more
+    controlled.</p>
+    <p class="facts">default empty · above 0, up to 1</p>
+  </dd>
+
+  <dt><code>llm.max_tokens</code></dt>
+  <dd>
+    <p class="why">How long an answer may be, counted in the model's own units rather than in
+    characters. It matters more than it looks: a model that "thinks" before answering spends part of
+    this budget on thinking, and if the budget runs out there, the answer arrives empty. The default
+    grew once because running out mid-thought was measured on a thinking model — and grew again in
+    November 2026 to 32 768 because its person wanted the room, which is the right reason.</p>
+    <p class="facts">default 32768 · at least 1</p>
+  </dd>
+
+  <dt><code>llm.reasoning_effort</code></dt>
+  <dd>
+    <p class="why">Whether to ask for more thinking before the answer. <code>auto</code> leaves the
+    decision to the server, which is the right default when you have not chosen a model. Not every
+    engine has this lever: one accepts the words directly, one turns each word into a budget of its
+    own, and one only has a yes or no. Where a word means nothing to an engine, it is dropped rather
+    than turned into an error.</p>
+    <p class="facts">default <code>auto</code> · <code>auto</code>, <code>none</code>,
+    <code>low</code>, <code>medium</code>, <code>high</code></p>
+  </dd>
+
+  <dt><code>llm.timeout_s</code></dt>
+  <dd>
+    <p class="why">How long one answer may take before the turn gives up. Raise it for a slow local
+    model that is thinking; keep it low if you would rather see an error than wait.</p>
+    <p class="facts">default 120 seconds · above 0</p>
+  </dd>
+
+  <dt><code>llm.connect_timeout_s</code></dt>
+  <dd>
+    <p class="why">How long to wait for the server to accept the connection at all. It answers "is
+    anything running there" separately from "is it thinking", so a server that is not running fails
+    in seconds instead of after the whole answer timeout.</p>
+    <p class="facts">default 5 seconds · above 0</p>
+  </dd>
+
+  <dt><code>llm.max_retries</code></dt>
+  <dd>
+    <p class="why">How many times a failed request is tried again. Each retry costs the full timeout
+    again, so this is the difference between a hiccup and a long wait with no explanation.</p>
+    <p class="facts">default 2 · from 0 to 5</p>
+  </dd>
+</dl>
+
+<h2 id="key">About the key</h2>
+<p>
+  A key is written to <code>settings.json</code> in your data directory, in plain text. That is not
+  carelessness: that file is the only place this build has to remember a value from one start to the
+  next, and the alternative — an operating-system credential store — would be a dependency and a
+  platform assumption this build does not make. What the build does instead is keep the key out of
+  every other path: it is never sent back to the window (a credential row arrives with an empty value
+  and a marker that one is set), it is never written to a log line, and the help page prints its name
+  and never its contents.
+</p>
+<p>
+  If you would rather not type it into a panel, the launcher can supply it: the environment variables
+  <code>ANTHROPIC_API_KEY</code> and <code>OPENAI_API_KEY</code> are read, but only when that engine
+  is the one selected — a key for a service you are not using is not sent anywhere.
+</p>
+
+<h2 id="trouble">When the answer does not come</h2>
+<ul>
+  <li><b>You changed the endpoint and want to know whether it answers.</b> Press
+    <b>test connection</b> at the foot of the engine section. The chip at the top of the window says
+    whether <i>an</i> engine is up; that line says whether the address you just typed is, and it names
+    the address it reached. The sentence goes away as soon as one of these rows moves, because the
+    endpoint that was asked about is then not the one that is set.</li>
+  <li><b>Nothing at all, and the first chip is red.</b> The process is not reachable; see
+    <a href="troubleshooting.html">troubleshooting</a>.</li>
+  <li><b>"no model reported" in the top bar.</b> The engine is not answering, or it answered without
+    naming a model. With <code>llm.model</code> empty, Maximus asks the server rather than assuming —
+    so an empty chip usually means the server is not up, not that the setting is wrong.</li>
+  <li><b>An answer that stops halfway.</b> Raise <code>llm.max_tokens</code>.</li>
+  <li><b>A long wait and then a failure.</b> Look at <code>llm.timeout_s</code> and
+    <code>llm.max_retries</code> together: retries multiply the wait.</li>
+  <li><b>A cloud engine says it needs a key.</b> The key row shows whether one is set. If it says
+    none, type it again — a key that was typed into the wrong engine's row is not a key.</li>
+</ul>
+
+<p>
+  Every one of these rows, and the rest of the engine settings, are listed with their exact limits in
+  <a href="settings.html">the settings reference</a>. The bubbles in the settings panel say the same
+  thing in fewer words.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

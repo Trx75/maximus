@@ -1,0 +1,30 @@
+[package]
+name = "maximus"
+version = "0.5.0"
+description = "Maximus — local assistant desktop shell"
+license = "MIT"
+edition = "2021"
+rust-version = "1.77"
+
+[features]
+# `generate_context!` decides dev vs prod from this feature alone, not from the profile:
+# `tauri-macros` passes `dev: cfg!(not(feature = "custom-protocol"))`, and with `dev = true`
+# and a `devUrl` in the config it embeds an *empty* asset map and points the window at
+# `http://127.0.0.1:5180`. A `cargo build --release` without it therefore ships a shell with
+# no page in it, which shows "127.0.0.1 refused to connect" on any machine that is not
+# running the dev server. `scripts\package.ps1` passes `--features custom-protocol`; the
+# default stays dev so `npm run tauri dev` keeps hot reload.
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

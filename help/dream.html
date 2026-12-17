@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — the dream journal and the overnight consolidation pass</title>
+<meta name="description" content="What the consolidation pass does, when it runs, what it is allowed to write into your memory, and how to read its journal.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">working while you are away</p>
+<h1>The dream journal</h1>
+<p class="lede">
+  "Dream" is the name this application gives to its consolidation pass: a job that reads the
+  conversations this machine has had, pulls out what looks worth keeping, and puts those suggestions in
+  a journal for you to accept or refuse. It is the part of the assistant that does its reading at
+  03:30 instead of while you are talking.
+</p>
+
+<div class="callout">
+  <p>
+    It is <b>off</b> in a fresh installation (<code>dream.enabled</code> is false), and turning it on
+    needs a restart. Even when it is on, the default is that <b>nothing it finds enters your memory
+    without you</b>: candidates wait in the journal.
+  </p>
+</div>
+
+<h2 id="what">What the pass actually does</h2>
+<ol>
+  <li>It collects the conversations no run has read yet — up to <code>dream.max_episodes</code> of them,
+    in batches of <code>dream.batch_episodes</code>.</li>
+  <li>For each batch it asks the model what is worth remembering, within
+    <code>dream.max_tokens_per_call</code> and <code>dream.max_facts</code>, and stops after
+    <code>dream.token_budget</code> in total so one night cannot spend indefinitely.</li>
+  <li>It compares what it found against what is already stored. A candidate that repeats or
+    contradicts something already held is <b>set aside</b> rather than merged, and the journal shows
+    that section separately. It also compares them against each other: a candidate that only repeats
+    what this same pass already proposed is dropped rather than offered to you twice, and the report
+    says how many were dropped that way, because a dropped candidate has no row to look at.</li>
+  <li>It writes a report: the stages it went through, how many items each touched, and any question it
+    could not answer — those questions are shown in the journal too, because a pass that had a doubt
+    and kept it is a pass worth reading.</li>
+</ol>
+<p>
+  Each pass costs model calls, the same as conversations would. That is the one thing about it worth
+  knowing before you press anything, and it is why a dry run is not free.
+</p>
+
+<h2 id="journal">Reading the journal</h2>
+<p>
+  Press <b>dream</b> in the top bar; the number beside it is how many memories it would like to keep
+  and has not been allowed to. The panel says, in one line, what state the pass is in — off, armed for
+  a time, running with its current stage, or running only when you ask.
+</p>
+<ul>
+  <li><b>Waiting for you</b> — the proposals. Each shows the note it wants to keep, the reason it gave,
+    what kind of note it is, and which messages it came from. <b>remember this</b> accepts it;
+    the other button refuses it. A refusal is remembered against that candidate, not against you.
+    When a row cites no message at all, it also says which pass wrote it, so you can tell the two apart:
+    only a summary of notes you already hold may cite nothing, because there is no single sentence it
+    came from. A candidate the reading pass left with nothing to cite is dropped before it reaches this
+    panel, and that pass counts the drop in its own line in the report.</li>
+  <li><b>Set aside by the pipeline</b> — candidates it did not trust enough to offer, with the same
+    detail, and with one button: <b>keep what I have</b> closes the notice and stores nothing. There is
+    deliberately no accept there. If it repeats something you already hold, there is nothing left to
+    store; if it contradicts something you stated outright, your own words outrank an inference, and an
+    accept from this panel would be overruled by the memory layer the moment it landed. So the two real
+    answers are to say the sentence yourself in the chat, or to correct that memory in the memory
+    explorer. Read this section if you ever think the pass is missing something obvious.</li>
+  <li><b>The report</b> — the stages and their counts, plus a short briefing in plain language.</li>
+  <li><b>Questions it left</b> — what it could not resolve.</li>
+  <li><b>Runs</b> — the history, each with its start time and how it ended.</li>
+</ul>
+<p>
+  The counts in the panel are the process's own, not a count of the rows on screen. That is why the
+  panel can say "40 waiting" while showing three: the journal is a window onto a queue, not the queue.
+</p>
+
+<h2 id="run">Running it yourself</h2>
+<dl class="settings">
+  <dt>run now, change nothing</dt>
+  <dd><p class="why">The whole pass over every unread conversation, writing nothing. The report and the
+    candidate list are the point: this is how you see what a run would have made of your conversations
+    before any of it reaches memory. It costs the same model calls as a real run.</p></dd>
+  <dt>run now, stage proposals</dt>
+  <dd><p class="why">The same pass, staging what it finds for your decision. It is not a preview and it
+    is not undoable from this panel — with auto-approval on, a clean candidate becomes a memory at that
+    moment, and the way back is the memory panel.</p></dd>
+  <dt>stop</dt>
+  <dd><p class="why">Asks a running pass to stop at the next point where stopping is safe — between
+    conversations rather than in the middle of one. What it had already staged stays staged, and the
+    run is recorded as stopped, not as a failure. A model call already in flight is paid for either
+    way.</p></dd>
+  <dt>refresh</dt>
+  <dd><p class="why">Asks for the journal again. The panel already redraws itself whenever the process
+    has something to say; this is for when you want to be sure.</p></dd>
+</dl>
+
+<h2 id="gate">The three rules, and the one that matters</h2>
+<dl class="settings">
+  <dt><code>dream.idle_only</code></dt>
+  <dd><p class="why">Whether the pass waits for the machine to be idle. Waiting is what keeps an
+    unattended model call from arriving in the middle of a conversation you are having — and it is also
+    why a scheduled run can start late. The hour says when it is allowed to begin; the gate says when
+    it actually can. A run the gate held off is recorded as <i>skipped</i>, which is not a
+    failure.</p>
+    <p class="facts">default on · changes on the next turn</p></dd>
+  <dt><code>dream.dry_run</code></dt>
+  <dd><p class="why">What a <i>scheduled</i> run is allowed to leave behind. On, the clock still calls
+    the model and still writes a report, and the candidates exist only inside that report. It is how
+    you read what a pass would do before letting it do it.</p>
+    <p class="facts">default off · changes on the next turn</p></dd>
+  <dt><code>dream.auto_commit</code></dt>
+  <dd>
+    <p class="why">Whether a clean candidate may become a memory with nobody reading it first. This is
+      the rule that decides whether the journal is a <b>gate</b> or a <b>record</b>, and the panel draws
+      it even when it is off, because an absent line would read as "not applicable" rather than "off, on
+      purpose". Whatever it says, a candidate that repeats or contradicts something already held is
+      still set aside for you.</p>
+    <p class="facts">default off · saved for the next start, read once per run</p>
+    <p class="why">The switch under the rule is what changes it: <b>let it remember without asking</b>,
+      and the same button becomes <b>stop it remembering things without asking</b>. Because the value is
+      read once per run, a pass already going keeps the rule it started with; when the saved value and
+      the running value disagree, the panel says so and offers <b>restart now</b>, or
+      <b>put it back the way it is running</b> if you changed your mind.</p>
+  </dd>
+</dl>
+
+<h2 id="schedule">When it runs</h2>
+<p>
+  <code>dream.schedule</code> is the hour it is armed for, in 24-hour clock form, and the panel's time
+  control states the next run in the same breath as the time it was computed from.
+  <code>dream.catch_up</code> decides what happens to an occurrence this machine slept through: on, the
+  missed run is made up when the machine wakes; off, it is skipped. A machine that is switched off at
+  night and on in the morning should have <code>dream.enabled</code> and
+  <code>dream.catch_up</code> considered together, or the schedule will never fire.
+</p>
+<p>
+  A launch that decides <b>not</b> to make one up says which case it is in, in the backend log: that
+  hour already ran, with the time it started (<i>the 03:30 run of 2026-10-31 already happened at
+  2026-10-31T23:59:19.648Z</i>), or the clock is due within the next quarter of an hour and will take it
+  rather than spending the slot twice (<i>the next 03:30 run is 785s away</i>). A night where nothing was
+  owed and a night where something was owed and was left to the clock are then two different sentences
+  instead of the same silence. These are ordinary log lines, written at the level the log uses by
+  default; nothing in the window changes because of them.
+</p>
+
+<h2 id="limits">The limits, and why they are there</h2>
+<p>
+  The remaining settings are ceilings rather than behaviour, and they exist so that an unattended job
+  cannot become an unbounded one: <code>dream.max_episodes</code> how many conversations one pass may
+  read, <code>dream.batch_episodes</code> how big a batch is, <code>dream.max_proposals</code> how many
+  candidates it may stage, <code>dream.max_facts</code> how many it may extract,
+  <code>dream.max_tokens_per_call</code> and <code>dream.token_budget</code> how much model work it may
+  spend, and <code>dream.call_timeout_s</code> how long one of those calls may take. If the journal is
+  empty after a run that clearly happened, one of those ceilings is usually the reason, and the report
+  says which stage stopped.
+</p>
+
+<p>
+  All thirteen, with defaults and limits: <a href="settings.html">the settings reference</a>.
+  Related: <a href="memory.html">what the notes go into</a>,
+  <a href="jobs.html">the other thing that runs on a clock</a>, and
+  <a href="privacy.html">what an overnight pass sends to a cloud engine</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

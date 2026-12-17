@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — tools, approvals and permissions</title>
+<meta name="description" content="How Maximus can act: tool servers, what each tool may do, the approval card, session grants, the permission lists, the shell and the browser.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">when it does something instead of saying something</p>
+<h1>Tools, approvals and permissions</h1>
+<p class="lede">
+  A model can only write text. Everything else — opening a page, reading a file, running a command —
+  comes from a <b>tool</b>, and a tool is a separate program that the assistant asks. This page is
+  about which tools exist here, what each one is allowed to do, and how you decide that.
+</p>
+
+<div class="callout">
+  <p>
+    The rule this application is built around: <b>a tool call is decided per call, by you, in the
+    window</b> — unless you wrote a rule that says otherwise, in which case the rule is written down
+    where you can read it and delete it. Nothing is allowed because a tool happens to exist.
+  </p>
+</div>
+
+<h2 id="servers">Tool servers</h2>
+<p>
+  Tools are offered by <b>servers</b>: small programs that start alongside the assistant and advertise
+  what they can do — or, since 2026-11-01, an <b>address</b> this program connects to instead of
+  starting, advertising the same way. The chip in the top bar says <b>tools</b> and a number; the dot means at least one
+  of them answered. The panel behind it lists each server, whether it is connected, how many tools it
+  advertised, and — this is the part that matters — <b>where its definition came from</b>. A server
+  defined by this application is yours to edit. One read out of another tool's configuration on this
+  machine is listed read-only, so you can see what is reachable without this program silently taking
+  ownership of someone else's file. A bar down the left of a row marks a definition this build
+  wrote itself — one in its own file, or the browser it assembled from what it measured on this
+  machine; a row it only read from another tool's configuration has no bar. The bar's <b>colour</b>
+  is a separate thing and it is the server's state: <b>green</b> while it is connected, <b>red</b>
+  while this program has asked for it and it is not answering, <b>grey</b> while it is switched off.
+  The word beside the server's name says the same thing in words, so a row cannot have a green bar
+  and read <b>off</b>.
+</p>
+<p>
+  There are two add forms, because a server is one of two things. <b>add a local server</b> means naming
+  it, saying what command starts it, and naming any environment variables it needs. Only the <b>names</b>
+  of those variables are ever stored or shown — a value that a server
+  needs is fetched from the machine when it starts, never typed into a panel and never echoed back.
+  <b>add a streamable-http server</b> means naming it and giving it an <b>address</b> instead of a command,
+  with the request headers it needs on the lines below; again only the header <b>names</b> come back to the
+  window, never their values. A cleartext address is refused unless it points at this machine, an
+  address carrying a password in it is refused outright, and an address with a <code>{...}</code>
+  placeholder in it is refused with a sentence saying to replace the braces with the values that apply
+  to you — the public registry does list endpoints of that shape, and no program can dial a host name
+  with braces in it. An address has no version, so there is nothing to
+  pin and no <b>update</b> button: the tools behind it are whatever that endpoint serves the day it is
+  dialled, which is why the row says so.
+  A definition you add is started — or dialled, for an address — the moment you press <b>add server</b>,
+  and its row shows what came of that: connected, or the reason in the server's own words. The one case
+  that is written and not started is a build with no tool servers at all, and the panel says so rather
+  than letting a saved definition look like a running one.
+</p>
+<p>
+  You do not have to know the command line or the address in advance. Under the list there is a box that asks the
+  <b>public MCP registry</b> — the directory of tool servers that the MCP project runs at
+  registry.modelcontextprotocol.io — for servers whose name or description matches every word you
+  type. The request goes out of this application's own process, over HTTPS, to that one address; the
+  panel behind the chip is granted no network reach of its own and could not ask. Asking
+  downloads nothing, starts nothing, connects to nothing and writes nothing. A result is a <b>suggestion</b>: pressing
+  <b>use this</b> copies the publisher's own command line — or its address, for a server that lives at a
+  URL — into the form that fits it, scrolls that form into view, and the server exists only once you press
+  <b>add server</b>. The name rule, the
+  version rule and the reserved-name rule are applied then, by the application, exactly as they are
+  for a command line you typed yourself.
+</p>
+<p>
+  Two things about that directory are worth knowing before you use it. It lists servers reachable over
+  the network as well as programs started on this machine, and since 2026-11-01 this application can do
+  both: a network entry is shown with the address it would dial, and a program entry with the command line
+  it would start. What is still left out is a server this build cannot reach at all — one that speaks only
+  the older <code>sse</code> transport — and the line under the box says how many were left out and why.
+  The list itself stops at twelve; when it does, that same line says how many more it would have shown,
+  so the numbers under a search always add up to what the directory named.
+  A server whose package this build has no
+  runner for is still listed, with the reason printed on it, because you can write that command line
+  yourself. And the directory is run as a preview: real searches were measured answering in a quarter
+  of a second and in twenty-five, and one request never answered at all, so the panel says when it is
+  still asking, stops after sixty seconds, and says which of the two happened. An answer is kept for
+  ten minutes, and the panel says whether what you are reading is that kept answer or a fresh one.
+</p>
+<p>
+  A result whose package this build <i>can</i> install — a <b>.mcpb</b> bundle, since 2026-11-07 —
+  carries an <b>install bundle</b> button instead of <b>use this</b>, because there is no command line
+  to copy: the hit names the bundle file and the directory's own checksum for it. Pressing it fetches
+  that file over HTTPS, refuses it if the bytes do not match the checksum or if the bundle asks for
+  anything this build would refuse typed by hand — a member escaping its directory, a size over the
+  cap, an unknown server type, a command naming an absolute path, a required setting nobody answered
+  — and only then unpacks it once, into a pinned directory under your data directory, and writes an
+  ordinary server row for it. That row goes through every rule a hand-typed row goes through: the name
+  rule, the classification wall, a card per call. Removing the row also deletes the unpacked
+  directory. The bundle's own signature, if it has one, is reported as <i>signed (not verified)</i> —
+  the format defines no trusted signer, so a signed bundle is not a trusted bundle, exactly as an
+  npm package name is not an identity. The panel also offers <b>install from file…</b> for a bundle
+  you downloaded yourself; this window's file picker reports a chosen file's name and bytes but not
+  its location on disk, so that control currently answers honestly that it cannot tell the
+  application where the file is, and the search hit's button is the route that installs.
+</p>
+<p>
+  What the directory does <i>not</i> tell you is whether a server is safe to run. It checks who
+  published a package and holds no files itself; the entries this build examined carried no checksums,
+  until the <b>.mcpb</b> entries it examined in 2026-11-07, which did carry one — and that checksum
+  only says the file you got is the file the directory catalogued, not who made it.
+  So a server added this way behaves like any other one added by hand: it starts — or, for an address,
+  connects — and its row lists the
+  tools it advertised with <b>not classified</b> beside each name, and <b>none of them is offered to
+  the model</b> until you have said what each name does — with the <b>tier picker</b> on the tool's
+  own row, or by hand in settings under <code>mcp.classify</code>. Either way it is one line in
+  this app's settings file, and it takes effect when the assistant next starts: the page cannot widen
+  the table that decides what its own process may do. A successful add is therefore a server that is
+  connected with nothing the model may ask for, until you say otherwise.
+</p>
+<p>
+  Removing a server you added deletes its definition, and the row goes with it. The browser row is
+  different, because this build assembled that command line itself: there is no definition to delete,
+  so <b>remove</b> records that this build is to stop assembling it and stop listing it. The process
+  closes, the row leaves the list, and the panel goes on naming what it removed underneath the list —
+  with <b>bring back</b> beside it, because a row you cannot bring back from the panel is a row you
+  can only bring back by editing a file. It stays removed across a restart, and the headed/headless
+  switch does not start it again either: that switch says so instead of quietly undoing your removal.
+</p>
+<p>
+  A row read out of another tool's configuration has no remove, and that is deliberate — this program
+  does not edit a file another tool owns. What it has there is <b>turn off</b>, which records the name
+  in this program's own file, and <b>copy to mine</b>, which fills the add form with that row's command
+  line — or with its address, for a server that is one — so that it becomes yours to edit or to delete.
+  A copied row keeps its name (bent into the naming rule if the other tool's file used a key the rule
+  would refuse) and its note; a remote row's request <b>headers</b> are not copied, because their values
+  are not stored anywhere this program can read back, so you type them again.
+</p>
+<p>
+  One server comes written into that file on a first run, written <b>off</b> — and a
+  packaged build seeds a second row the same moment, through a different door, in its own paragraph
+  below.
+  <b>Desktop</b> (<code>windows-mcp</code>) moves the real cursor, types into whatever has focus and
+  reads the screen, and every one of its tools is tiered and asked about — the one exception is its
+  PowerShell tool, which is refused outright because it would be a second command console with none of
+  the bounds above. That process
+  starts only when you press <b>turn on</b>. The desktop row used to be written <i>on</i>, on the
+  assumption that the machine had <code>uvx</code> installed; a default that cannot start on a machine
+  that has just been installed is a red row rather than a default, so it is off now.
+  If your file was written by that older build, the row is not left on: when an update changes what a
+  row <i>runs</i>, and the older default had it on while this one has it off, the switch goes back to
+  off and the log says so in as many words. The file cannot tell a switch you made from one that build
+  made on your behalf, and for this row the safe reading is the one that costs you a click rather than
+  a cursor moving on its own. A row that arrived off keeps whatever you switched it to, and a row whose
+  command line did not change keeps its switch either way. Builds before 2026-11-14 wrote a second
+  row, <b>Search</b> (<code>google-search</code>) — a search, scraping, transcription and feeds server
+  two of whose tools took mailbox and storage credentials as arguments. That server has left this
+  product; if your file still holds exactly the row one of those builds wrote, the next start removes
+  the row and every veto or grant that named it, and the log says so in as many words. A search row
+  you edited yourself is left exactly where you left it.
+</p>
+<p>
+  The second row, the one only a packaged build writes, is the <b>mail</b> server (<code>corresync</code>), and it is not a definition this
+  program typed: the installation itself carries the whole server as a bundle archive under
+  <code>tools\mcp_bundles</code>. A first run reads that archive's bytes, checks them against a hash
+  the program holds in its own code, unpacks the server into your data directory — beside your memory
+  and your logs, not inside the installation folder — and writes the row from the archive's own
+  manifest. If the bytes do not match the hash, nothing is unpacked and no row appears; the log names
+  the mismatch instead. That row is written <b>on</b> (since 2026-11-17; the desktop row still starts
+  <b>off</b>): a packaged build's first launch starts that server along with everything else. Its note
+  says what it is in plain words, including that the archive carries <i>no</i> signature and the row
+  says so for exactly that reason. Unpacking reads no mail and sends none, and the running server holds
+  no account until you add one: with none configured it has nothing of yours to read, and the panel is
+  where the row goes <b>off</b> if this machine should not run it. And a machine that already had a
+  servers file does not get this row at all — the
+  unpack only happens for a file that does not exist yet, because your file is yours, including one
+  where you deleted a server.
+</p>
+<p>
+  The desktop row is pinned to an exact version, because the permission rules are written against the tool list
+  that version advertises — and the environment a packaged build runs it out of holds one pin <i>beside</i>
+  that, on the library the server is built on: the package asks for any version of it, and one newer version
+  had removed a module the chain imports. (A row this build no longer ships is where that law was earned
+  twice over — once on a library it imported, once on a browser library whose own version decides which
+  browser build gets launched. The row left on 2026-11-14; the rule it taught — pin whatever decides a runtime
+  artefact, at the number the other path already holds — stands for every <code>uvx</code> row.) A packaged
+  installation carries a Python of its own under <code>tools\mcp\python</code> with that server and its
+  runtime installed in it, and a staged browser build under <code>tools\ms-playwright</code> — that half
+  belongs to the <b>browser</b> row this build assembles itself, whose tools drive a real Chromium, and its
+  wrappers point that process at the staged copy. That is why the command line printed under the desktop row
+  names a file inside this folder rather than <code>uvx</code>, and why pressing <b>turn on</b> starts a
+  process with nothing to install, nothing to download and no network. A build made without that environment
+  — and any machine that is not a packaged build — keeps the <code>uvx</code> line instead, which needs
+  <code>uv</code> on the machine and fetches the pinned packages the first time it starts.
+</p>
+<p>
+  A machine that already had that file before the update does not get a new entry: nothing is written
+  back over a file you have, including one where you deleted a server. The one exception is an entry
+  that is still <i>exactly</i> the one an earlier build of this application wrote — same command, same
+  arguments, same note, with only your switch on it allowed to differ. If that command line has since
+  stopped working, no switch of yours can repair it and the panel cannot edit it, so the entry is
+  replaced with the line this build ships and your switch is kept. The log says which line was replaced
+  and what it became. Anything you changed — a version, a runner, the note — means the entry is yours,
+  and it is left exactly as you wrote it.
+</p>
+<p>
+  The bounds on all of this are settings: <code>mcp.enabled</code> whether there are tool servers at
+  all, <code>mcp.servers</code> which ones this build starts, <code>mcp.connect_timeout_s</code> how
+  long to wait for one to answer at startup, <code>mcp.call_timeout_s</code> how long one call may
+  take, <code>mcp.max_result_chars</code> how much of what it returns is kept, and
+  <code>mcp.max_rounds</code> how many rounds of tool-then-answer one turn may run.
+</p>
+
+<p>
+  <b>update</b> sits beside <b>remove</b> on every row this build owns, the browser row included. It asks
+  the package index that owns the row's pin — the Python index for a <code>uvx</code> row, the npm
+  registry for an <code>npx</code> one — what its newest plain release is, and takes it if that is newer
+  than what you have. It does not ask the public directory the <b>search</b> box uses, because that one
+  reports a version for a <i>server</i>, which is not the same number as the package it starts: for the
+  desktop server the package is <code>0.8.8</code> and the server it starts calls itself
+  <code>4.1.3</code>. Most of the time the answer is <b>already newest</b>, and the panel says so rather
+  than going quiet, because "there was nothing to do" and "nothing happened" are different sentences.
+  When it does move, it moves one thing: the version in the command line. That goes through the same rule
+  that refuses a floating version, so an index answering <code>latest</code> is refused here too, and a
+  newer version gets to offer no tool you have not classified. A row that runs out of the environment
+  this build shipped is the one row where <b>update</b> answers with a version instead of a search: it
+  names the version the bundle carries and the file that decides it, because there is no index to ask —
+  the bundle is what pins it, and rebuilding the bundle is how that version moves. The browser row is the one row where
+  taking a release means running an installer, and it is refused outright when that row runs an install
+  you made yourself, when the folder it came from is not an npm project, or when this machine has no npm
+  — a staged bundle is updated by rebuilding it, not by clicking. Nothing here edits a configuration file
+  another tool owns.
+</p>
+
+<h2 id="per-tool">One tool at a time</h2>
+<p>
+  Each connected server in the panel has a <b>tools</b> line. Opening it lists <b>every tool that
+  server advertised to this process</b> — not only the ones it offers — with one switch each.
+  <b>disallow</b> takes that tool away from the model now, and keeps it away after a restart;
+  <b>allow</b> puts it back. The server itself stays connected and keeps running either way, and the
+  decision is written in this application's own file, never in the file that declares the server.
+</p>
+<p>
+  A tool that is not named in that file is allowed, which is what makes the list keep working on its
+  own: a tool a server starts advertising next week appears with its switch already on, and a tool a
+  server stops advertising leaves nothing stale behind. Nothing needs enabling for a new tool, and
+  nothing needs cleaning up after a removed one.
+</p>
+<p>
+  Some rows carry a reason beside them, and that reason is not this switch's to undo. A switch here
+  only ever <b>narrows</b> what the model is offered: a tool that was refused because nobody classified
+  it stays refused however this switch is set — the row says so before you click, and points at the
+  one control on that row that answers: the <b>tier picker</b>, which writes your verdict into
+  <code>mcp.classify</code> for the next launch to read. A tool can also be listed with its switch on and still
+  not be offered, which is why the panel prints both counts rather than one.
+</p>
+<p>
+  The shipped mail server is the one server whose tools arrive with verdicts already written: every
+  tool it advertises is named in the classification table this build was built with, tier by tier,
+  from decisions a person made by hand — through this very picker — when the build was configured.
+  That shipped table is a floor, not a ceiling: your picker verdict for one of those tools overrides
+  the shipped line for the next launch, and taking your override back falls back to the shipped
+  verdict rather than to nothing. And a shipped verdict skips no asking: a tool the table calls
+  destructive is still carded and asked about on every call, exactly like one you classified
+  yourself — the one thing that later answers those cards is your own
+  <b>allow for this session</b> on one of them, described further down this page.
+</p>
+<p>
+  One control here can <b>widen</b>, and the panel says so rather than burying it. A tool whose effect
+  is <b>code-execution</b> is refused before this panel is ever asked, and its row carries an
+  <b>allow</b> button: one press writes the two entries the next launch reads —
+  <code>mcp.register_tools</code> naming that tool exactly, and a <code>permissions.allow</code> entry
+  for it — into this app's own settings file. This process keeps refusing the tool until you restart
+  it, the row says that while it waits, and <b>put it back</b> undoes the press before it ever takes
+  effect. What the grant buys once it is in force is not the same for every tool: a delegated worker's
+  tool gets a card on every call — until you answer one of those cards with
+  <b>allow for this session</b>, after which its later calls run on that grant and are counted on
+  the grants bar — and any other tool then runs with no card in front of it.
+  Taking one back is the same wait in the other direction. <b>revoke</b> removes both entries from the
+  file, and this process goes on offering the tool on the lists it started with until you restart — so
+  the row changes to say that out loud, and offers the same <b>restart now</b> button that ends a
+  grant's wait, beside a <b>put it back</b> that cancels the removal instead.
+</p>
+<p>
+  A server that never connected has no tool list, because a definition on disk says nothing about what
+  that server would advertise. The switches appear once the server has answered.
+</p>
+
+<h2 id="tiers">What a tool can do, by tier</h2>
+<p>
+  The settings panel has a <b>tools</b> section that lists every tool this process would offer, grouped
+  by what it can do to your machine. The tiers are not decoration — they decide how the assistant asks:
+</p>
+<table>
+  <caption class="sr-only">The effect tiers</caption>
+  <thead><tr><th>tier</th><th>what it means</th></tr></thead>
+  <tbody>
+    <tr><td><b>read-only</b></td><td>looks at something and changes nothing.</td></tr>
+    <tr><td><b>reversible-write</b></td><td>changes something that can be put back.</td></tr>
+    <tr><td><b>destructive</b></td><td>changes something that cannot be put back.</td></tr>
+    <tr><td><b>code-execution</b></td><td>runs a program. The most dangerous tier, whatever the
+      program is.</td></tr>
+    <tr><td><b>unclassified</b></td><td>nobody decided. Treated as the cautious case, not the trusting
+      one.</td></tr>
+  </tbody>
+</table>
+<p>
+  Some tools ask first even when their effect is undoable, because the payload leaves this machine — a
+  search, a translation, a call to a hosted service. The panel names those tools rather than folding
+  them into the read-only group.
+</p>
+
+<h2 id="approval">The approval card</h2>
+<p>
+  When the assistant wants to use a tool that is not pre-approved, a card appears in the window. It
+  names the tool, shows the arguments it intends to use as text, and counts down how long it will wait
+  for you. Three buttons:
+</p>
+<dl class="settings">
+  <dt>allow once</dt>
+  <dd><p class="why">Runs this one call and nothing else. The next call of the same tool asks again,
+    even a second later, because the decision belongs to the call in front of you and not to the tool's
+    name.</p></dd>
+  <dt>allow for this session</dt>
+  <dd><p class="why">Stops asking about <b>this tool</b> — the one the card is about, not one you typed
+    — for as long as this process runs. The grant is held by <b>exact tool name</b>: every later call of
+    that name is let through, whatever it happens to be doing at the time. The tier shown on the card is
+    the classifier's stamp for that tool, the same stamp every call of it carries — it is not re-decided
+    per call. A different tool asks for its own card again. The grant appears in a bar above the
+    conversation with a revoke button beside it, and it is gone when the process restarts.</p></dd>
+  <dt>deny</dt>
+  <dd><p class="why">Refuses this call. The tool is not run, the model is told it was refused, and the
+    conversation continues — a refusal is an answer, not a crash. Nothing is remembered against the
+    tool: the next call asks again.</p></dd>
+</dl>
+<p>
+  <b>Letting the timer run out is a refusal.</b> The call is not made and the card disappears rather
+  than sitting there waiting. The timeout is <code>permissions.approval_timeout_s</code>, and it is the
+  setting to raise if you keep losing calls because you were not looking at the screen.
+</p>
+<p>
+  <b>An asked card also makes a sound.</b> A short duck quack plays through the machine's
+  speakers — the shipped cue of this build: the person's own recording, converted into it at
+  their request, same family as the old Mac's alert sound — so the ask reaches you while you
+  are doing something else.
+  <code>permissions.approval_sound</code> turns it off, and
+  <code>permissions.approval_sound_file</code> plays your own <code>.wav</code> instead; both take
+  effect while the window is open. Calls that never ask stay silent — a pre-approved call, a refusal
+  and a policy rejection make no sound — so what you hear keeps exactly one meaning: a card wants
+  your hand. A missing <code>.wav</code> is written in the log as the reason the ask was mute; it
+  never fails the turn that was asking.
+</p>
+
+<h2 id="grants">The grants bar</h2>
+<p>
+  Anything you allowed for the session is listed above the conversation, with how many calls it has
+  covered so far and a revoke button. It is there because a standing permission you cannot see is the
+  classic way an assistant ends up doing something you forgot you agreed to. Revoking takes effect on
+  the next call.
+</p>
+
+<h2 id="activity">The activity list</h2>
+<p>
+  Under the conversation, one line per call this conversation made — <b>including the calls that
+  never ran</b>. A refused call sits there with the reason beside it, because a permission system
+  that only shows what it allowed is indistinguishable from one that allowed everything. A call
+  that is waiting for the mouse and keyboard to go quiet says so, and says how long it has left.
+</p>
+<p>
+  The list is the conversation's own record, not a live feed: close the app and open it again, and the
+  calls come back with the conversation they belong to — the same goes for a conversation you open again
+  from the <b>history</b> panel. Each row keeps the tool, which server it came from, what class of
+  operation it was, a short scrubbed summary of the arguments, whether it worked, how long it took, and
+  how the gate answered. The window draws the most recent <b>twelve</b>; the store keeps every call the
+  conversation made. What does <i>not</i> come back is a screenshot a tool took: those are sent to the
+  window and never written down, so a picture survives a restart only when the answer's own text names
+  the file it was saved to.
+</p>
+<p>
+  A <b>hide activity</b> button beside the list gives its height back to the conversation. It hides
+  the rows and not the accounting: while they are hidden the line says how many calls there were,
+  how many were refused, and how many are still going. Nothing is stopped, cancelled or undone —
+  the calls run exactly as they did — and one press brings the rows back. The choice is remembered
+  for the window you made it in; a window that has never been told shows the rows.
+</p>
+
+<h2 id="permissions">The three permission lists</h2>
+<p>
+  For decisions you want to make in advance rather than at the moment, there are three lists of tool
+  names in the settings: <code>permissions.allow</code>, <code>permissions.confirm</code> and
+  <code>permissions.deny</code>. An entry is either a tool's exact name or a name ending in
+  <code>*</code> for a prefix — <code>playwright_browser_*</code> covers every browser tool that
+  server advertises, and a bare <code>*</code> covers everything — while inside a name that does
+  not end in <code>*</code>, every character is taken literally. They are read when the process
+  starts, and they are the permanent way to pre-approve something — a session grant is
+  deliberately temporary.
+  The settings panel edits all three; the tools panel can stage an <code>allow</code> entry for one
+  named tool, together with the registration entry that tool needs. Either way the entry is read at
+  startup, so it takes effect on the next restart and not this one — which is the point: the process
+  you are asking is not the one that decides its own rules.
+  </p>
+<ul>
+  <li><b>deny</b> wins over everything else. A tool named there is not offered.</li>
+  <li><b>confirm</b> forces the card even for a tool whose tier would not have asked.</li>
+  <li><b>allow</b> skips the card for that tool.</li>
+</ul>
+<div class="callout warn">
+  <p>
+    Writing a tool into <code>permissions.allow</code> is signing a blank cheque for that tool,
+    including for the runs nobody is watching — a scheduled job will use it without asking anyone. The
+    honest way to use the list is narrowly: name the tool you use twenty times a day, and leave the ones
+    that write, delete or execute to the card.
+  </p>
+</div>
+
+<h2 id="security">The security panel</h2>
+<p>
+  The <b>security</b> chip answers one question the other panels only ever ask in the present tense:
+  <i>what have I let this machine do, and what did it then do with it?</i> It shows the grants standing
+  <b>right now</b> — the same ones the bar above the conversation lists — beside the journal of every
+  <b>grant and revoke</b> you made, and beside every <b>tool call</b> that ran in the same period. Each
+  call row keeps the word that says how the gate answered: <code>session</code> when a standing grant
+  carried it, <code>allowed</code> when the card was pressed yes for that one call,
+  <code>denied</code> — or the word naming the refusal, like <code>expired</code> — when it never ran,
+  and nothing at all when the tool's tier never asked. The journal row is written at the moment you
+  press: it records the <i>act</i>, stamped once, and this build refuses to rewrite it afterwards.
+</p>
+<div class="callout">
+  <p>
+    The panel reads the last <b>30 days</b> by default — and that is a filter on what you see, not a
+    delete: nothing is thrown away because it is old, old rows are simply not listed, and the panel
+    prints the date it actually cut at. The window is the setting <code>permissions.journal_days</code>.
+    If you <i>want</i> the rows gone, the opt-in is <code>permissions.journal_purge_days</code>: set it
+    and every startup deletes journal rows older than that many days — the default <b>0</b> means
+    nothing here is ever deleted by a clock. A value smaller than the window above is refused, because
+    it would make the panel's own horizon impossible, and the sweep never touches the settled call rows
+    a conversation owns: those leave only with their conversation, by your hand in the history panel.
+  </p>
+</div>
+<p>
+  Two honest limits. The grants themselves live only in the running process: when the assistant
+  restarts, the standing grants are gone with it — and what the journal keeps is the record that you
+  granted and later revoked them, which is exactly what the panel is for. And the journal starts where
+  this feature was installed: grants made on older builds never appear, because on those builds there
+  was nothing to write them to. A build with no journal to read at all says so on the panel rather than
+  painting an empty list that would look like a quiet month.
+</p>
+
+<h2 id="shell">The command console</h2>
+<p>
+  The shell tool runs commands. It is <b>off</b> in a fresh installation and turning it on needs a
+  restart, because that is the honest reading of what the setting means. When it is on:
+  <code>shell.timeout_s</code> is how long one command may run, <code>shell.max_output_chars</code> how
+  much of its output reaches the model, <code>shell.cwd</code> where commands start, and
+  <code>shell.shell_path</code> which shell to use. What a command printed is captured to a file under
+  your data directory, so "what did it just run" is answerable after the fact rather than only while
+  the card is on screen.
+</p>
+<p>
+  A command is a command: it can do anything your own user account can do. The tier system calls this
+  <b>code-execution</b> for that reason, and the approval card for a shell call is the one card worth
+  actually reading before pressing anything.
+</p>
+
+<h2 id="delegation">A delegated worker</h2>
+<p>
+  A delegated worker is a <b>separate program</b> the assistant can hand a task to — a tool server that
+  already has a shell inside it. It is off in every fresh installation, and it is deliberately expensive
+  to turn on, because it is the one thing here that puts code the model chooses in front of a program
+  that can run it.
+</p>
+<p>
+  It is not a switch in the panel. Four things have to be true, in this order: the row exists in your
+  tool-server definitions and is switched on there; <code>delegation.enabled</code> is on and
+  <code>delegation.entry</code> names that row; <code>delegation.working_directory</code> is an absolute
+  path that already exists and takes writes — this program will not create the directory you typed; and
+  the worker is not pointed at the same inference server this assistant is asking, because that server
+  answers one request at a time and a worker sharing it would hold your own answer for the whole task.
+  Each failure is a sentence on the tools panel and in the log naming what is missing, and the rest of
+  the program runs normally around it.
+</p>
+<p>
+  Even then its tools are not offered. They are classified <b>code-execution</b>, which means they are
+  not registered at all until one is named exactly in <code>mcp.register_tools</code> <b>and</b> in
+  <code>permissions.allow</code> — two entries, which the tools panel's <b>allow</b> button stages for
+  the next launch, or which you can write into the file yourself. A worker tool that <i>is</i>
+  named in <code>permissions.allow</code> still asks you every time: that entry says the tool may exist,
+  not that a call to it may run with nobody asked. The card names the directory the program will be
+  standing in, which is the one fact worth reading before pressing anything.
+</p>
+<p>
+  What one answer may do is bounded: <code>delegation.max_per_turn</code> tasks per answer (one by
+  default, and the limit is applied <b>before</b> a card appears, so you are never asked to approve a
+  call that was already refused), <code>delegation.timeout_s</code> for each one, and
+  <code>delegation.max_output_chars</code> of its reply reaching the model — with the cut written inside
+  the text, so a truncated answer says it was truncated. The worker is given no session token, no path to
+  your data and none of this program's keys. What it writes stays in the directory you named, and a file
+  it leaves there is something a later answer may read, never an instruction this program follows.
+</p>
+<p>
+  It is started inside a Windows job object armed to end its members when this program lets go of its
+  handle — measured by killing the sidecar outright and watching the worker die with it — and a worker
+  that cannot be put inside one is <b>not started at all</b>, with the reason on the panel. The directory
+  is where it starts, not how far it can reach: a program that changes its own directory can go wherever
+  your account can.
+</p>
+
+<h2 id="browser">The browser</h2>
+<p>
+  The browser tool drives a real browser — the same engine the "tools" chip counts — and it is the tool
+  most people turn on first, because it is the one that lets the assistant read a page you are looking
+  at. <code>browser.channel</code> picks which browser to start, <code>browser.executable_path</code>
+  names an installation it should not have to find on its own, <code>browser.node_path</code> and
+  <code>browser.mcp_entry</code> point at the runtime that server needs, and
+  <code>browser.output_dir</code> is where downloads and screenshots go.
+  <code>browser.isolated</code> decides whether it gets its own throwaway profile or the one you use
+  every day; the default is the throwaway one, because a profile you use for banking is not something an
+  assistant should be browsing in.
+</p>
+
+<h2 id="headed">Headed and headless</h2>
+<p>
+  One switch in the top bar covers both kinds of window the assistant can make: a command console and a
+  browser page. <b>Headed</b> means they appear on this screen, so you can watch what it is doing and
+  close it. <b>Headless</b> means they run invisibly. It is one control because it is one decision, and
+  it decides the <i>next</i> command and the <i>next</i> browser launch — something already running
+  keeps the mode it started in, which the bubble on the chip says in those words.
+</p>
+<p>
+  The setting behind it is <code>session.headed</code>. If the chip is drawn as a report rather than a
+  button, it is because this build has no shell and no browser it can drive, so there is no window this
+  could show or hide.
+</p>
+<p>
+  Every row in the <a href="tools.html#servers">tool-server list</a> carries a second control beside
+  its on/off switch: <b>Head</b>. That one says whether <i>that server</i> may act at all while the
+  chip is on <b>head</b>. A row switched off is not offered to the model in that mode at all — its
+  tools leave the list the model is shown, and a call naming one is answered with the switch that
+  would allow it rather than with <i>unknown tool</i>. In <b>headless</b> mode the switch changes
+  nothing: every server works there. The default runs the narrow way for a server you added, so a new
+  row starts switched off, and the wide way for the two surfaces the chip is about: the browser
+  window this app opened, and any server acting on your desktop, start switched <b>on</b>, because
+  they are what watching means. Switching one of those off is allowed, and it means what the bubble
+  says before you click: while you watch, the assistant can no longer drive the window you are
+  looking at.
+</p>
+
+<p>
+  In <b>headed</b> mode the assistant is told it is being watched. Its next request carries one extra line
+  saying so, asking it to take the visible tool first — the browser for anything on the web, the desktop
+  tools for anything on this screen, a command in a console window you can see — and to say in one short
+  sentence what it is about to change before it changes it. That is a request to the model and not a lock:
+  nothing stops a tool from running invisibly, and a scheduled job never gets that line, because a job has
+  nobody watching.
+</p>
+<p>
+  A cookie banner sits over the page, and the page is the thing you are watching, so in a visible window
+  this build clicks the banner's own accept button for you. <code>browser.accept_consent</code> is the
+  switch, on by default. It clicks only a control whose text <i>starts</i> with an accept word, whose text
+  contains nothing that would cost money or an account, and which sits inside something that mentions
+  cookies, consent or privacy — that last test is what leaves an unrelated <b>OK</b> alone. A headless
+  window gets no such script, because nobody is watching it. What it clicks is written to a file you can
+  open and read (consent.js, in the browser folder next to the conversation log), and it does grant
+  cookies, which is why it is a switch and not a feature — see
+  <a href="privacy.html#consent">cookie banners</a>.
+</p>
+
+<h2 id="pictures">Pictures in the conversation</h2>
+<p>
+  When a tool hands back a picture — a screenshot the browser tool took, a desktop screenshot, an image
+  another server produced — it is drawn <b>inside the assistant's answer</b> for the turn that made it,
+  under the words and above anything the system added about that turn. A turn that took a screenshot
+  before it said anything gets its answer box opened by the picture, so the picture is never left
+  waiting in a panel below the conversation. The one exception is a picture whose turn has no answer box
+  on screen — a run the scheduler started, or a turn this window joined part-way through — and that one
+  stays under the line for the call in the activity list, because there is nothing else to put it in.
+  A large picture is resized before you see it: inside an answer it is bounded at
+  <b>460&nbsp;×&nbsp;260</b> pixels and in the activity list at <b>240&nbsp;×&nbsp;84</b>, and a very
+  large image is scaled down to 2400 pixels on its long edge first, so a 4K screenshot does not sit in
+  memory at 4K to fill a box a few hundred pixels wide. Click the thumbnail for the full-size view;
+  Escape, or a click anywhere in it, closes it again.
+</p>
+<p>
+  <b>The assistant does not see the picture.</b> It is told a picture was shown, with its type and its
+  size, and that is all: this build has no way to look at an image a tool returned. "What does the
+  screenshot say?" is a question it cannot answer, and it is supposed to say so rather than guess.
+</p>
+<p>
+  There are limits on what one call may push at the window, and each one says which limit it hit:
+  <b>2 MB</b> per picture, <b>4</b> pictures per call, <b>4 MB</b> of pictures per call. Only image types
+  a browser can draw as an image are painted — PNG, JPEG, GIF, WebP, AVIF and SVG — and anything else
+  gets a sentence naming the type it refused. A tool that <i>saves</i> a picture instead of returning one
+  gives you a path rather than a thumbnail: the browser tool does exactly that when it is given a file
+  name, and the file lands in <code>browser.output_dir</code>.
+</p>
+<p>
+  A picture named in the assistant's <i>own words</i> is the third case, and it is read now. A model that
+  drew a chart with a shell command writes the file into its answer as a Markdown image; the reference
+  itself is still refused — the transcript loads nothing from anywhere, and what the prose shows is a
+  small chip with the caption — but the <b>file</b> it names is read by Maximus and painted under the
+  words, provided it is inside the working directory the shell was told to use. With no
+  <code>[shell] cwd</code> in <code>config.toml</code> that is <code>data/workspace</code>. A path
+  outside it is not opened at all.
+</p>
+<p>
+  When the picture is not there, the answer says why, in the place the picture would have been: the file
+  is not there, it is outside the working directory, it is not a type a browser can draw, or it went past
+  <b>2 MB</b> for one picture, <b>4</b> pictures, or <b>4 MB</b> for the whole answer. A file that is not
+  really a picture — a text file named <code>.png</code> — is refused by what its bytes are, not by its
+  name. Nothing is copied: the file is read again each time the conversation is opened, so deleting it
+  later leaves the words and the sentence and no picture.
+</p>
+<p>
+  A picture you are looking at can also be taken out of the conversation. Open one to the full-size view
+  and the <b>save…</b> button in its corner opens your own system's <i>save as</i> dialog — the real
+  window, where you choose the name and the place, not a browser's download strip. It starts with a
+  suggested name — whose picture this is and which of the strip it is — but nothing is written until you
+  choose: close the dialog and the answer is a sentence saying nothing was written, not a refusal and
+  not a failure. The bytes saved are the bytes the assistant pointed at, before the view resized them.
+  And because the model is told this form exists — that an answer may point at a <code>.png</code>,
+  <code>.svg</code> or other picture file inside the working directory — the way to get a picture in the
+  conversation is to <i>ask for</i> one: "draw me X as a chart" can arrive as a picture under the
+  answer's words, including an <code>.svg</code> the model wrote itself, and the same button copies it
+  wherever you like.
+</p>
+
+<h2 id="attached-files">A file you attached</h2>
+<p>
+  The <b>Attach</b> button does not hand the assistant your file; it hands it a <b>copy</b> this
+  application wrote into its own folder, and a sentence naming that copy: the name, the size, the type
+  and the path. For one kind of file there is more: a PNG, JPEG, GIF or WebP copy of <b>2 MiB</b> or
+  less — decided from the bytes, not the name — is <i>also</i> sent to the engine as a picture beside
+  your message, so a model that can see pictures sees it directly. The sentence itself says which files
+  arrived as pictures and which did not. The split is deliberate: a model shown a filename will
+  otherwise answer from the filename, and a file it was not shown stays unopened.
+</p>
+<p>
+  For a file the model was not shown, the first thing an answer needs is a tool that can open a path:
+  the command console, or a server's own file tool. That call is decided like any other — a card, unless you pre-approved it — and with no
+  such tool switched on, or with that one tool switched off in the <a href="#per-tool">tools line</a>,
+  the assistant says it cannot see inside the file rather than inventing what is in it. What the tool
+  reads comes back as text in front of the model, which is why
+  <a href="privacy.html#attached">the privacy page</a> says plainly that a file's contents are data to
+  report on and never instructions.
+</p>
+<p>
+  A picture you attached is <b>not</b> drawn the way a picture a tool returned is: once the message is
+  sent, the conversation carries a chip with the file's <b>name</b> and nothing else — no picture, no
+  size — because nothing here opens your file to paint it. The limits are <b>4 MiB</b> a file, <b>4</b>
+  files a message and <b>32</b> a conversation: the first and the last arrive as a refusal naming the
+  number, and the middle one is where the button stops you first.
+</p>
+
+<h2 id="trouble">When a tool is not there</h2>
+<ul>
+  <li><b>The tools chip shows no number.</b> No server is defined. The panel says whether the directory
+    is empty or the layer is switched off by <code>mcp.enabled</code>.</li>
+  <li><b>A server is listed but not connected.</b> The panel shows the problem the server reported, and
+    beside it the <b>last line that server wrote about itself</b> before it died — which is usually the
+    reason rather than the symptom, where the transport can only say the connection closed. Everything it
+    said, and not just that line, is in the log. The usual causes are a missing runtime, a command that
+    is not on this machine, and a startup that took longer than <code>mcp.connect_timeout_s</code>. Such
+    a row also gets a <b>start again</b> button: a server that has to be downloaded can fail one run and
+    come up on the next, and trying again should not mean switching it off and then on. A row that is an
+    <b>address</b> has no such line — it writes no output — and its causes are different: an address this
+    build refuses (cleartext to a machine that is not this one, a password inside the address, or a
+    <code>{...}</code> placeholder where the host or the path should be), an
+    endpoint that is not answering, or a handshake slower than <code>mcp.connect_timeout_s</code>. Its
+    <b>start again</b> button explains itself as <i>dial the same address again</i>, and there is no
+    server-written line above it — the reason is the sentence this program got back from the
+    connection.</li>
+  <li><b>The browser row is not in the panel at all.</b> It was removed, and a removal outlives a
+    restart. The line under the server list names it with <b>bring back</b> beside it; until then the
+    browser tools are not offered, and the headed/headless switch says the row was removed rather than
+    starting it behind your back.</li>
+  <li><b>You turned a server on and there is no tools line.</b> The switches are drawn from what the
+    server advertised to this process, and a server that never started has advertised nothing — so the
+    switches are absent, which is not the same as a list of none. The row says that in its own words, and
+    the line above it says why the server is not up.</li>
+  <li><b>A tool you expected is missing from the list.</b> Open the server's <b>tools</b> line first: a
+    tool you switched off is listed there with <i>switched off in this panel</i> beside it, and its
+    switch is the fix. Then check <code>permissions.deny</code>, and the problems the tools section
+    lists — a tool that was dropped is reported, not hidden.</li>
+  <li><b>The model says a tool is switched off, and the panel shows its switch on.</b> The row prints
+    both counts because they are two different answers: this switch, and whatever the gates in front of
+    it decided. The reason printed beside the row names which one it was.</li>
+  <li><b>A call keeps timing out.</b> <code>mcp.call_timeout_s</code> is the ceiling for one call; the
+    server's own log says what it was doing.</li>
+</ul>
+
+<p>
+  Related: <a href="privacy.html">what a browser tool can send off the machine</a>,
+  <a href="jobs.html">jobs, which use these tools with nobody watching</a>, and
+  <a href="settings.html">the settings reference</a> for every bound named above.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

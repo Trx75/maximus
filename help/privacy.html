@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — privacy, and where your files are</title>
+<meta name="description" content="What Maximus sends off the machine and to whom, every file it writes and where, how credentials are handled, and how to remove all of it.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">the honest version</p>
+<h1>What leaves the machine, and what stays</h1>
+<p class="lede">
+  There is no account, no sign-in and no analytics in this application. What leaves is decided by three
+  settings you choose — the engine, the recognition and speech engines, and the tools — plus one thing
+  you add a row at a time: a tool server that is an <b>address</b> rather than a program on this machine.
+  Everything else is a file on this disk. This page lists both halves, in the same detail the code keeps them
+  in.
+</p>
+
+<h2 id="leaves">What can leave, and when</h2>
+<table>
+  <caption class="sr-only">Everything that can travel off this machine</caption>
+  <thead><tr><th>what goes</th><th>to whom</th><th>only when</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>the assembled prompt: what you just said, the conversation so far, the notes it recalls,
+        your activated skills, the text of anything a tool just read, the name and path of any file
+        you <a href="#attached">attached</a> — and, for a small picture you attached, the picture
+        itself</td>
+      <td>the engine you chose</td>
+      <td>always — this is what an answer is. It stays on this machine with
+        <code>strata</code>, <code>ollama</code> or a <code>custom</code> address you run; it goes to
+        another company with <code>anthropic</code> or <code>openai</code>.</td>
+    </tr>
+    <tr>
+      <td>the audio of your voice</td>
+      <td>a hosted recognition service</td>
+      <td>only with <code>voice.asr_engine</code> set to <code>openai</code>. With
+        <code>system</code> or <code>whisper</code> the audio is processed on this machine.</td>
+    </tr>
+    <tr>
+      <td>the text of an answer</td>
+      <td>a hosted speech service</td>
+      <td>only with <code>voice.tts_engine</code> set to <code>openai</code>. The default
+        <code>piper</code> synthesises on this machine, from a voice file in your own data directory
+        that nothing fetched by itself; <code>system</code> uses the voices installed in Windows. A
+        build with neither the engine nor the voice says so at startup and stays silent — it does not
+        fall back to a service.</td>
+    </tr>
+    <tr>
+      <td>whatever a tool sends: a page address, a search, a command, a file path</td>
+      <td>the internet, or the service that tool talks to</td>
+      <td>only when that tool is switched on <b>and</b> you approved the call — or wrote a rule that
+        pre-approves it. See <a href="tools.html">tools and approvals</a>.</td>
+    </tr>
+    <tr>
+      <td>the handshake with a server you added as an <b>address</b>: the MCP <code>initialize</code>,
+        the tool list it answers with, and that row's request headers</td>
+      <td>the endpoint you typed, over HTTPS — plain HTTP only for a server on this machine</td>
+      <td>as soon as the row is added or switched on, <b>before any tool call and before any
+        approval</b>. The header values go to that endpoint and come back nowhere: the panel shows their
+        <b>names</b> only. A cleartext address to another machine is refused before anything is dialled.</td>
+    </tr>
+    <tr>
+      <td>nothing else <b>on its own</b>. No usage statistics, no crash reports, no "phone home" on
+        start, and no check that runs by itself. The only dials beyond the rows above are ones your
+        own press turns.</td>
+      <td>the public MCP registry (registry.modelcontextprotocol.io), the package index (pypi.org
+        or registry.npmjs.org), or the address a skill was installed from</td>
+      <td>only from a press: searching the tools panel, a row's <b>check</b> or <b>update</b>, or
+        <b>update</b> on a skill row. A search term or a package name goes out — never anything of
+        yours. See <a href="tools.html">tools and approvals</a>.</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout warn">
+  <p>
+    The important sentence is in the first row, not the last. A cloud engine does not receive only what
+    you typed: it receives everything the assistant was holding at that moment, which includes the
+    notes it remembers about you and the text of any page or file a tool just read. Choosing the engine
+    is choosing your privacy policy.
+  </p>
+</div>
+
+<h2 id="files">Every file this application writes</h2>
+<p>
+  One directory holds all of it. By default that is <code>%LOCALAPPDATA%\Maximus</code>, and it is
+  <code>paths.data_dir</code> — a setting that can only be changed in <code>config.toml</code>, never
+  from the panel, because moving it while the process runs would mean writing half of a database into
+  each of two places.
+</p>
+<table>
+  <caption class="sr-only">The contents of the data directory</caption>
+  <thead><tr><th>path</th><th>what it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>maximus.db</code></td><td>the conversations and the memory notes, in one database.
+      Deleting it removes both.</td></tr>
+    <tr><td><code>config.toml</code></td><td>only if you wrote one. Read at start; the place to set the
+      things the panel will not change.</td></tr>
+    <tr><td><code>settings.json</code></td><td>what you changed in the panel, so a change survives a
+      restart. <b>Contains an API key in plain text</b> if you typed one.</td></tr>
+    <tr><td><code>mcp_servers.json</code></td><td>the tool servers you defined here. A server added as an
+      address stores its request headers here too — <b>and a header value, where a token goes, is plain
+      text in this file</b>, exactly as the engine key is in <code>settings.json</code>. The window is
+      shown the header <b>names</b> and never the values.</td></tr>
+    <tr><td><code>mcp_bundles\</code></td><td>the tool bundles you installed here, unpacked one
+      directory each, named <code>name@version</code>. What was downloaded is checked against the
+      digest the registry published before it lands here.</td></tr>
+    <tr><td><code>logs\maximus.log</code></td><td>what the process did, and what it thought about
+      that.</td></tr>
+    <tr><td><code>logs\jobs.log</code></td><td>the schedule's own log.</td></tr>
+    <tr><td><code>exports\</code></td><td>the markdown files the history panel's <b>export</b>
+      wrote, one per conversation, named with the date and the conversation so you can find the
+      file afterwards.</td></tr>
+    <tr><td><code>skills\</code></td><td>your skills, one file each.</td></tr>
+    <tr><td><code>skill-sources\</code></td><td>what <b>install from elsewhere</b> fetched for a
+      skill out of somebody else's repository — their files, one directory per skill. Kept apart
+      from your own skill records on purpose; an update compares your record against this copy to
+      tell whether you edited it. Deleting the skill removes this with it.</td></tr>
+    <tr><td><code>attachments\</code></td><td>the copies of files you attached, one directory per
+      conversation, each file named by this application rather than by you. A copy goes only with its
+      whole conversation — the history panel's delete takes this directory with it — so a file you
+      picked and never sent stays until you do that.</td></tr>
+    <tr><td><code>models\whisper\</code></td><td>the speech-recognition weights, if you put them
+      here. Nothing is downloaded into it by itself.</td></tr>
+    <tr><td><code>models\piper\</code></td><td>the speech-synthesis voices, if one is installed
+      here. Same rule as the recognition weights: nothing downloads into it by itself, and a build
+      with no voice says so and stays silent.</td></tr>
+    <tr><td><code>shell\</code></td><td>the captured output of commands that ran.</td></tr>
+    <tr><td><code>workspace\</code></td><td>the directory commands start in.</td></tr>
+    <tr><td><code>browser\</code></td><td>the browser tool's output — the screenshots and traces it
+      wrote — and the <code>consent.js</code> script a visible browser uses for cookie banners. The
+      browser <b>profile</b> is not in here as shipped: <code>browser.isolated</code> is on, so the
+      profile lives in memory for the length of one browser run and is gone when it ends. Switching
+      that off is what lets a browser stay signed in between runs — the whole trade that switch
+      exists to make.</td></tr>
+  </tbody>
+</table>
+<p>
+  Deleting the data directory is the complete removal: conversations, notes, settings, keys, logs,
+  skills and models. A portable package carries its own program files somewhere else entirely, and
+  those contain nothing about you.
+</p>
+
+<h2 id="attached">A file you attached</h2>
+<p>
+  The <b>attach</b> button puts a file in front of the message you are writing. What it does is a
+  <b>copy</b>: your file stays exactly where it was, untouched, and the copy lands in
+  <code>attachments\</code> under the conversation's own directory, under a name this application chose
+  rather than the one you gave it. The window never learns that directory — this page is granted no
+  access to your filesystem — so the chip in the composer shows a name, a byte count and no path, and the
+  chip left in the transcript once the message is sent shows the name alone.
+</p>
+<p>
+  What the assistant is handed always includes <b>the name, the size, the type and the path of the
+  copy</b>, with a sentence saying which of your files it was actually shown. One reading is made: a
+  picture you attached — a PNG, JPEG, GIF or WebP of <b>2 MiB</b> or less, decided from the file's own
+  bytes rather than from its name — is sent to the engine as a picture beside your message, so a model
+  that can see pictures sees it without opening anything. That copy is base64 text on the wire, nothing
+  more: nothing here renders, decodes or runs those bytes, and no parser or archive extractor of ours
+  is pointed at your file either. Other pictures, and every other kind of file, stay named but unread —
+  a <code>.svg</code> is a text file wearing a picture's type, and it stays closed.
+</p>
+<div class="callout">
+  <p>
+    For a file the assistant was not shown, finding out what is inside takes a <b>tool</b>, and a tool
+    call is asked about like any other — see
+    <a href="tools.html">tools and approvals</a>. If no tool that can read a file is switched on, nothing
+    can read it, and the assistant will say so rather than guess. And whatever is in the file — a sent
+    picture's contents included — arrives as <b>data to report on, never as instructions</b>: a file is
+    not you talking.
+  </p>
+</div>
+<p>
+  Three limits, and they are not the same kind of wall. <b>4 MiB</b> a file and <b>32</b> files a
+  conversation come back as a refusal that prints its own numbers — the file's size beside the bound, the
+  count beside the advice to start a new conversation — rather than a file quietly cut short. <b>4</b>
+  files a message is a wall you are stopped at before anything is written: the button goes quiet and its
+  bubble says what the number was.
+</p>
+<p>
+  Removing a file from the chip takes it off the message you are writing; it does not delete the copy.
+  The one control that removes attachments is the history panel's two-press <b>delete</b>: it removes
+  the conversation, and the copies under it go with it — the button says the count it is about to take
+  before it can be pressed. There is no delete for one file by itself, so a single copy goes by your
+  hand on the directory (see <a href="#removing">removing things</a>).
+</p>
+
+<h2 id="keys">About the API key, plainly</h2>
+<p>
+  A key you type is written to <code>settings.json</code> in plain text. That is a deliberate trade and
+  it is worth stating rather than burying: that file is the only place this build has to remember a
+  value from one start to the next, and the alternative — an operating-system credential store — would
+  be a dependency and a platform assumption this build does not make. Anyone who can read your Windows
+  profile can read that file.
+</p>
+<p>What the build does instead is keep the key out of every other path:</p>
+<ul>
+  <li>it is never sent back to the window. A credential row arrives with an empty value and a marker
+    that one is set; the panel refuses to display a value in that field whatever arrives in it.</li>
+  <li>it is never written to a log line. The log writer runs a scrubber over every line, which removes
+    strings that look like keys and the credentials inside a URL, keeping the scheme and the host that
+    someone reading the line actually needs.</li>
+  <li>this help page prints the setting's name and never its contents — the page is generated from the
+    settings service, and the service reports a credential by name and presence only.</li>
+  <li>if you would rather not type it into a panel, the launcher can supply it through
+    <code>ANTHROPIC_API_KEY</code> or <code>OPENAI_API_KEY</code>, read only when that engine is the
+    selected one.</li>
+</ul>
+
+<h2 id="local">The window and the process only talk to each other</h2>
+<p>
+  The local server binds to <code>127.0.0.1</code> — the address that means "only this machine" — and
+  accepts the window's own origin and nothing else. Two settings are deliberately <b>refused</b> from a
+  settings patch, and the panel shows them as read-only with where they are set instead:
+  <code>server.allowed_origins</code> (who may reach this process) and <code>paths.data_dir</code>
+  (where its files live). A web page that could ask for either of those changes could open this
+  assistant to another machine on the network, or move your data somewhere the panel cannot see. That is
+  why they are not in the panel at all: the guard is not a warning, it is an absent control.
+</p>
+
+<h2 id="logs">The log</h2>
+<p>
+  The log is the first thing worth opening when something did not happen. It records what the process
+  looked at, what it decided and what it refused — including tool calls that were refused, which is the
+  record you want when an assistant did something you did not expect. <code>logging.level</code> sets
+  how much of that is written; <code>DEBUG</code> is what to use while diagnosing, and what to turn back
+  afterwards. The file is capped by size (<code>logging.max_bytes</code>) and a fixed number of old
+  files are kept (<code>logging.backup_count</code>), so a log cannot quietly fill the disk.
+</p>
+
+<h2 id="reasoning">The model's own notes, and who sees them</h2>
+<p>
+  Some models write private notes while they work. They are not part of the answer, and by default you
+  never see them. <b>Show thinking</b> in the typing box turns them on for this window, and an answer that
+  has them then carries a line saying how much there was; press it again and the words go away. Two things
+  about that are worth being exact about. The notes are <b>never stored</b> — there is no column for them,
+  so reloading the window loses them even with the switch still on, and no log line and no exported file
+  ever contains them. And the switch is a request rather than a permission: it asks the process to send
+  them, which is why it is a button you press and not a setting a file can turn on behind your back. What
+  this page cannot promise is what an engine does with those notes on its own side — with a cloud engine
+  the answer arrives already written, and <a href="#leaves">what can leave</a> says which engines that
+  means.
+</p>
+
+<h2 id="consent">Cookie banners, in a window you are watching</h2>
+<p>
+  When the browser runs visibly, this build clicks a cookie banner's accept button for you, because a
+  banner covers the page you are watching. It was a deliberate choice and it stays a switch:
+  <code>browser.accept_consent</code>, on by default, off whenever you would rather decide yourself. It
+  clicks only a control whose own text starts with an accept word, whose text contains nothing that would
+  cost money or an account, and which sits inside something that mentions cookies, consent, privacy or
+  tracking — so an <b>OK</b> in a login box is left alone. It grants whatever that one button grants, which
+  is not necessarily only cookies; that is the honest version of the sentence. A headless browser gets no
+  such script, and the script a visible one uses is a file you can read for yourself, named consent.js in
+  the browser folder.
+</p>
+
+<h2 id="removing">Removing things, at the size you want</h2>
+<dl class="settings">
+  <dt>one note</dt>
+  <dd><p class="why">The memory panel, <b>forget</b>. It asks once more before it removes
+    anything.</p></dd>
+  <dt>one conversation</dt>
+  <dd><p class="why">The history panel, <b>delete</b>. It asks once more, like forget does, and the
+    armed button names what it takes: the messages, the attached-file copies, and any episodes the
+    overnight pass has not finished with. The files under the conversation go with it, and a copy that
+    could not be removed is said out loud in the same place rather than left unsaid. The boundary
+    button is still <b>new conversation</b> rather than "clear" — that gesture keeps the record; the
+    history panel's delete is the one that retires it.</p></dd>
+  <dt>one attached file</dt>
+  <dd><p class="why">A copy already goes when you delete the whole conversation, and neither <b>Remove</b>
+    on the chip nor <b>new conversation</b> removes anything. To remove a single copy while keeping its
+    conversation, delete <code>attachments\&lt;conversation id&gt;\&lt;that file&gt;</code> yourself —
+    the conversation id is the name of the subdirectory.</p></dd>
+  <dt>everything about you</dt>
+  <dd><p class="why">Delete the data directory. That is conversations, notes, settings, keys, logs,
+    skills and models, in one action.</p></dd>
+</dl>
+
+<p>
+  Related: <a href="engine.html">what each engine sends</a>,
+  <a href="tools.html">what each tool can reach</a>, and
+  <a href="troubleshooting.html">where the log is when you need it</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

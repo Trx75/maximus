@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — your documents: the folders it may read, and the index</title>
+<meta name="description" content="The documents chip opens the drawer that manages the folders this assistant is allowed to read — adding them, walking them, indexing them, every file's own page, the night clock — and the map that draws the same corpus as a sky of galaxies now has its own page.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">the corpus</p>
+<h1>The folders it may read</h1>
+
+<p>
+  The <b>documents</b> chip in the bar counts the folders this assistant is allowed to read:
+  <i>documents · 3</i>, and while one of them is being walked it says so — <i>documents · 3 ·
+  walking</i>. Immediately right of it sits the <b>map</b> chip, which draws the very same corpus
+  as geometry — that drawing has its own page, <a href="map.html">the map of your corpus</a>.
+  Both chips appear only while the retrieval layer of this build is on; with that
+  layer off there is no index to manage, and there are no chips.
+</p>
+<p>
+  One rule runs under everything on this page, and the panel says it word for word wherever you
+  could doubt it: <b>files are never created, deleted, moved or rewritten by any of this</b>.
+  Reading is the only thing done to the files themselves; removing a folder removes the index
+  rows and vectors, never the documents. The buttons that remove anything say so in their own
+  label.
+</p>
+
+<h2 id="panel">What the panel says before you press anything</h2>
+<p>
+  The drawer opens with a sentence about its own state, and one row per folder, each with a
+  status chip. It also answers the questions you would otherwise have to guess at — how many
+  files are indexed, and whether the vector database behind it is reachable. That honesty is
+  deliberate: a count nobody has asked for is shown as <i>not counted yet</i> rather than as
+  zero, because an empty answer and an unasked question are different facts, and the panel that
+  painted the second as the first would be inventing the one number you might act on. The
+  database answer keeps "is the container running", "that port belongs to something else" and
+  "nothing is listening yet" apart, because that is where the difference lives.
+</p>
+<p>
+  A small red dot on the chip means this build is missing the libraries that read and embed
+  documents. In a source checkout the fix is <code>uv sync --extra rag</code>; a packaged build
+  carries that payload inside itself, so a packaged build with the dot is a build worth
+  reinstalling from the current setup.
+</p>
+
+<h2 id="add">Adding a folder</h2>
+<p>
+  <b>browse</b> opens the plain Windows folder dialog — the application's own helper opens it,
+  not the page. The dialog itself reads and writes nothing: it hands back one path, and closing
+  it without choosing is an answer, not an error. The pick is deliberately inert until you press
+  <b>add this folder</b>; until then that press stays refused and reachable, and the path you
+  picked just stands there, waiting. <b>refresh</b> re-reads the panel's state on demand.
+</p>
+
+<h2 id="walk">Walking, updating and indexing</h2>
+<p>
+  <b>walk all now</b> sends every declared folder through the indexer, one after another — never
+  at once — and while one walks, its button becomes <b>stop</b>; a folder waiting behind a
+  stopped walk is not walked at all. That walk is the same job as the night clock's (below),
+  asked now instead of scheduled: every file in every subfolder, at any depth, whose type this
+  build can read, is opened, read, split into passages and embedded into vectors; files whose
+  content changed since the last walk are re-read, and unchanged files are skipped on their
+  hash. It takes minutes, and it changes none of your files — what it writes are vectors in
+  the collection.
+</p>
+<p>
+  Per folder, the button is <b>index</b>, and it walks that folder alone — the same incremental
+  job, not a from-scratch one: files whose content changed since the last walk are re-read and
+  their vectors replaced, unchanged files are skipped on their hash, and files that disappeared
+  retire their vectors. No button empties a folder's holding before walking it.
+</p>
+
+<h2 id="files">Every file, and a file's own page</h2>
+<p>
+  The <b>files</b> button lists every indexed file (<i>files (shown)</i> while the list is
+  open). Each row shows the path, its size, its status, how many passages it became and when it
+  was indexed. The box marked <i>search all indexed files</i> is a <b>name</b> search — it takes
+  part of a file name and filters the list. It is not a search of meanings; the map is
+  where meanings are searched — see <a href="map.html#map-search">searching the map by meaning</a>.
+</p>
+<p>
+  A file row carries two more presses: <b>update</b>, which re-reads that one file under the same
+  hash rule — content that did not change costs one hash and nothing else, and when it did change,
+  the old vectors are deleted before the new ones are written, so the file is never findable
+  twice; and a removal that takes two presses and says what it takes — the second press reads
+  <b>remove row and vectors, file stays</b>.
+</p>
+
+<h2 id="remove">Removing a folder</h2>
+<p>
+  Removing a folder from the collection is also two presses, and the armed button names the
+  whole deal: <b>remove rows and vectors, files stay</b>. Your disk is not part of that
+  sentence.
+</p>
+
+<h2 id="night">The night clock</h2>
+<p>
+  The panel carries a switch labelled <i>walk automatically at night</i>, and a box for the hour.
+  The switches behind it are <code>documents.enabled</code> (whether the clock is armed at all —
+  off as shipped, and it needs a restart: a settings patch must not arm an unattended walk of
+  your file tree, so arming happens at launch, and the panel offers the restart when you flip
+  it), <code>documents.schedule</code> (the hour, live — the panel answers "when will this run?"
+  with the new time the moment you set it), <code>documents.idle_only</code> (a walk waits while
+  you are talking to the assistant — it is about the CPU, since embedding is heavy local work),
+  and <code>documents.catch_up</code> (a desktop machine is off at 02:00 far more often than it
+  is on; catch-up makes up the missed nights instead of quietly doing nothing). A run the idle
+  gate held off is recorded as skipped, which is not a failure and is not hidden.
+</p>
+
+<h2 id="switches">The two switches that need a restart, on purpose</h2>
+<p>
+  <code>rag.enabled</code> decides whether retrieval exists at all, and it is applied before the
+  first request, not by a live patch: the walk, the embedder's weights and the database client
+  are all things a running process would have to hold or throw away mid-flight. That switch is
+  also what makes the documents and map chips appear in the bar in the first place.
+</p>
+
+<h2 id="map-drawing">The drawing itself has its own page</h2>
+<p>
+  The <b>map</b> chip — immediately right of the documents chip — draws these same files as a
+  sky of galaxies: one hue per galaxy the clustering finds, grey for the files it leaves in the
+  field, the cap, the four projections, the search by meaning and the full-screen posture are all
+  documented on <a href="map.html">the map of your corpus</a>. Nothing on this page changes what
+  that drawing shows beyond what the index holds.
+</p>
+
+<h2 id="never">What none of this ever does</h2>
+<p>
+  No button in either drawer writes to, renames, moves or deletes a file (the
+  drawing-side law is restated on <a href="map.html#never">the map page</a>). The night clock reads.
+  Walks read. Indexing reads. The removals remove rows and vectors. What is ever written is text
+  and vectors inside the vector database — the copies question, see
+  <a href="privacy.html">privacy</a>. The searches — the name box in the panel and the meaning
+  box in the map — change nothing anywhere: they filter this window's picture.
+</p>
+<p>
+  The dials behind all of this are described in the settings reference — see
+  <a href="settings.html">every setting</a> — and when a chip disappears or a search prints a
+  small cosine, <a href="troubleshooting.html">troubleshooting</a> has the shapes.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

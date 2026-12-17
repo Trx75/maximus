@@ -1,0 +1,205 @@
+[project]
+name = "maximus-backend"
+version = "0.5.0"
+description = "Maximus local-first assistant: agent runtime, Strata provider, memory, voice, MCP"
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.143,<0.144",
+    "uvicorn[standard]>=0.54,<0.55",
+    "httpx>=0.28,<0.29",
+    "pydantic>=2.14,<3",
+    "mcp>=1.26,<2",
+    # Named directly because maximus/mcp/validation.py imports it. The MCP SDK happens to
+    # depend on jsonschema too, but a gate that validates tool arguments must not inherit
+    # its only copy from someone else's dependency graph.
+    "jsonschema>=4.18,<5",
+    # The IANA zone database, which Windows does not ship and `zoneinfo` therefore does not have.
+    # Measured on this machine on 2026-11-01, before this line: `ZoneInfo("Europe/Paris")` raises
+    # `ZoneInfoNotFoundError` in this project's own venv, so `[clock].timezone` could not accept a
+    # zone name at all. 340 KiB of pure data (the 2026.6 wheel), no code of its own.
+    #
+    # Deliberately unbounded above, unlike every other line here: this is data about the future,
+    # and a pinned copy is a clock that confidently gets next March's transition wrong. The upper
+    # bound on the rest of them exists because a new release can change what the code runs against;
+    # a new release of this one changes only which offsets are current.
+    "tzdata>=2024.1",
+    # PDF text for the document index (ADR-161), and the only extraction library this build
+    # takes: the .docx/.xlsx/.pptx and ODF families are ZIP archives of XML that the stdlib
+    # zipfile and ElementTree read (maximus/rag/extract.py reads their members without ever
+    # extracting one, the ADR-156/159 discipline), but every stdlib route to PDF text is worse
+    # than not reading PDF — and the corpus this milestone is built for is 115 PDFs, 189 MB.
+    # It rides the *core* rather than an extra because PDF is not optional in that corpus and
+    # extraction has to answer a refused format with the same sentence shape as every other.
+    "pypdf>=6,<7",
+]
+
+# Speech input in languages this machine's operating system does not provide, and speech output
+# that is not the operating system's own. Extras rather than dependencies because of what they
+# cost, and because neither is needed to start: 245 MB of installed distributions measured for
+# whisper (ctranslate2 63 MB, onnxruntime 44 MB, numpy 42 MB, av 71 MB) before any weights, and
+# the default bundle is 44 MB. Nothing in the product imports either at module scope, so a build
+# without an extra starts, probes, and reports the missing engine — the same shape as a missing
+# ffmpeg. `uv sync --extra whisper` adds the recogniser; `--extra piper` adds the synthesiser.
+#
+# piper-tts is GPL-3.0-or-later, which is a shipping decision and not an implementation one: see
+# ADR-007, ADR-032 and the note at the top of maximus/voice/tts_piper.py. The extra is separate
+# partly so that decision stays attached to the build that makes it — a bundle is affected unless it
+# was built with `-NoPiper`, which is the way to make that decision in the open.
+[project.optional-dependencies]
+whisper = [
+    "faster-whisper>=1.2,<2",
+    # Pinned below 19 deliberately, from a failure rather than from taste: faster-whisper 1.2.1
+    # calls av.open(..., metadata_errors="ignore"), and av 19.0.1 removed that keyword, so the
+    # pair resolves and then raises TypeError on the first decode. 18.1.0 was verified working.
+    # The product's own path passes decoded samples rather than a file, which sidesteps it, but
+    # an unpinned av would leave anyone who calls decode_audio with the same landmine.
+    "av>=13,<19",
+]
+piper = [
+    # 1.8.0 is the version every number in maximus/voice/tts_piper.py was measured against:
+    # 136 MB of installed distributions measured (piper 46 MB — the wheel is 34 MB, the rest is the
+    # bundled espeak-ng data and its compiled bridge, so no external espeak-ng install — onnxruntime
+    # 44 MB, numpy 37 MB, plus flatbuffers/packaging/pathvalidate), 3.7-4.1 s to load a voice, and
+    # 22x-27x realtime to synthesise on CPU. It shares onnxruntime and numpy with the whisper
+    # extra, so a bundle carrying both pays them once.
+    #
+    # The lower bound is not caution for its own sake: `PiperVoice.load(..., use_cuda=)`,
+    # `SynthesisConfig(length_scale=, volume=)` and the one-chunk-per-sentence `synthesize()` are
+    # the three API facts this module is built on, and they are 1.8.0's. The upper bound is because
+    # the project was renamed to piper1-gpl and a 2.x is allowed to move them.
+    "piper-tts>=1.8,<2",
+]
+rag = [
+    # Embeddings for the document index (ADR-161). An extra for the same two reasons the voice
+    # extras are: what it costs — 101 MB of installed distributions measured in this venv on
+    # 2026-11-08, of which onnxruntime (42 MB) and numpy (40 MB) are shared with the whisper
+    # and piper extras and paid once by a bundle carrying them, pillow 14 MB, and fastembed
+    # itself only 0.5 MB — and the fact that nothing needs it to start. maximus/rag/embedder.py
+    # reaches for fastembed inside its availability door, so a build without the extra boots,
+    # the settings panel describes the section, and an index run answers "the embedding extra
+    # is not installed" as a sentence instead of a crash at startup. The weights are not pip's
+    # business either: the 0.13 GB quantized nomic ONNX (fastembed's own registry entry
+    # `nomic-ai/nomic-embed-text-v1.5-Q`, dim 768 — the width [rag].embed_model pins) lands in
+    # the data dir on first index (fastembed's own download, the one door embedder.py leaves open),
+    # or by `scripts\fetch-embedder-model.py`; ADR-164 trims a copy of that cache into the bundle
+    # beside the sidecar executable, and no packaging script ever dials the network for it.
+    # 0.9.1 is the version every number here was measured on; <1 is the standing rule that a
+    # major bump may move the registry and constructor shape this module is built on.
+    "fastembed>=0.8,<1",
+    # ADR-174's two alternative map layouts, and they join THIS extra because they are map
+    # drawers' cargo, not the build's: `rag/map.py` imports them only inside the layout
+    # branch of a searched or re-laid-out map ask — fastembed's door rule restated — so a
+    # build without them boots, maps with PCA, and answers a refusal sentence naming the
+    # extra if the dropdown asks for more. scikit-learn also carries scipy; umap-learn drags
+    # numba + llvmlite (JIT) behind it, which is a packaging fact the NEXT wrap has to
+    # measure — nothing here claims the frozen sidecar carries them. The added cargo,
+    # re-measured in this venv the day the row landed (2026-11-11, file-length sums over
+    # site-packages module dirs): llvmlite 116 MB, scipy 93 MB + scipy.libs 19 MB,
+    # scikit-learn 30 MB, numba 17 MB, pynndescent 4 MB, narwhals 3 MB, umap-learn 2 MB,
+    # joblib 1 MB, cloudpickle <1 MB, threadpoolctl a lone .py — about **286 MB** across
+    # the ten added wheels, and llvmlite alone is why the wrap question is a question.
+    # (An earlier draft of this note said 250 MB; it had missed the .libs and undercounted
+    # numba. The numbers above are the ones one command answers today.) Versions are the
+    # floor-plus-major-guard style of every pin in this file; the resolved pair landed as
+    # scikit-learn 1.9.1 and umap-learn 0.6.0.
+    "scikit-learn>=1.6,<2",
+    "umap-learn>=0.5,<1",
+]
+
+[dependency-groups]
+build = [
+    "pyinstaller>=6.17,<7",
+]
+dev = [
+    "pytest>=9",
+    "pytest-asyncio>=1.3",
+    "pytest-timeout>=2.4",
+    "respx>=0.22",
+    "ruff>=0.14",
+    "mypy>=1.17",
+    # maximus/mcp/validation.py and registry.py import jsonschema, whose package ships no
+    # type information of its own. A gate that decides whether a tool call may run should be
+    # type-checked against its API rather than against an `Any` shadow of it.
+    "types-jsonschema>=4.18",
+]
+
+[project.scripts]
+maximus = "maximus.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["maximus"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not live' -q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "live: talks to a real Strata server on 127.0.0.1:8080 (opt-in)",
+]
+timeout = 30
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Depends(...) in a signature is the FastAPI idiom, not an accident.
+"maximus/server/app.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["maximus", "tests"]
+
+# Test bodies are checked — that is where a wrong call signature shows up — but a test
+# function's own signature is ceremony. Without this override, strict mode spends most of
+# its output on missing "-> None" annotations instead of on real problems.
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+# faster-whisper ships no py.typed marker, so strict mode cannot see its API. The one call
+# site is `WhisperModel(...)`, whose result is deliberately held as `Any` behind
+# `load_model` — the boundary this project type-checks is its own, and an untyped third-party
+# model loader is exactly where that boundary should sit.
+[[tool.mypy.overrides]]
+module = ["faster_whisper.*", "numpy.*"]
+ignore_missing_imports = true
+
+# piper does ship a py.typed marker, so with the extra installed strict mode sees its real API and
+# this override does nothing. It is here for the other case — a checkout synced without `--extra
+# piper`, which is the default and must still type-check, because "the optional engine is not
+# installed" is a state the product supports and the gate runs in.
+[[tool.mypy.overrides]]
+module = ["piper.*"]
+ignore_missing_imports = true
+
+# ADR-174's layout libraries, reached only from the lazy layout branch of `rag/map.build_map`,
+# behind the same door fastembed guards. The boundary this project type-checks stays its own:
+# map.py holds what they return in `Any`-shaped locals and converts to plain floats before
+# anything leaves the function.
+#
+# A correction as good as the first version of this note was: scikit-learn 1.9.1 DOES ship
+# annotations strict mode can use (its TSNE call site type-checked clean), and umap-learn
+# 0.6.0 ships a py.typed MARKER over functions that are not annotated — which mypy reports as
+# "call to untyped function in typed context" rather than silence. `follow_imports = skip`
+# keeps the boundary honest at umap's door: the marker promises typing umap does not deliver,
+# and this project's gate should not borrow that broken promise. (numba rides as a note here
+# too: llvmlite JIT frames are not this gate's business.)
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "umap.*", "numba.*", "scipy.*", "pynndescent.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["umap.*", "pynndescent.*"]
+follow_imports = "skip"

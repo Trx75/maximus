@@ -1,0 +1,16 @@
+{
+  "name": "maximus-tools",
+  "private": true,
+  "description": "Repo-level tooling only. The application lives in app/ (UI + Tauri shell) and backend/ (sidecar).",
+  "scripts": {},
+  "_note": "playwright is declared rather than left transitive because scripts/package.ps1 -Browser stages all four of these packages into the bundle: what ships has to be a declared dependency, so its version is pinned here and its licence is read by scripts/license-report.py. `skills` sits under `dependencies` rather than `devDependencies` for the same reason with the switch removed: it is not tooling this repository runs, it is the program the shipped application runs — the Skills panel's search and install go through node_modules/skills/bin/cli.mjs, and scripts/package.ps1 stages that file and its closure into every bundle. A floating version is refused by the fetcher (ADR-022), so the pin here is the only version this project will run.",
+  "devDependencies": {
+    "@playwright/cli": "0.1.22",
+    "@playwright/mcp": "0.0.83",
+    "playwright": "1.64.0-alpha-1790635538000",
+    "playwright-core": "1.64.0-alpha-1790635538000"
+  },
+  "dependencies": {
+    "skills": "1.7.4"
+  }
+}

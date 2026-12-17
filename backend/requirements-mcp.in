@@ -1,0 +1,47 @@
+# The environment a packaged bundle carries for the one server this build ships as a default
+# (ADR-095). Not a development requirement — the sidecar's own dependencies are in
+# pyproject.toml, and nothing in the backend ever installs anything from this file at runtime.
+#
+# What is here is exactly what maximus.mcp.own.DEFAULT_SERVERS names, and the version has to
+# agree with it: bundled.bundled_server() refuses to run out of a bundle that carries anything
+# other than the version the row pins, and scripts/fetch-mcp-env.ps1 refuses to build an
+# environment whose headline version is not the one own.py says. So a version moves in
+# both files or the build fails loudly, which is the point.
+#
+#   windows-mcp 0.8.8          the desktop server; needs CPython >= 3.14 (measured: uv refuses
+#                              3.13 with "windows-mcp==0.8.8 depends on Python>=3.14")
+#   mcp==1.30.0                kept by decision on 2026-11-14, after the search row it was
+#                              written for left the product with ADR-183: this is what pins
+#                              fastmcp down, and windows-mcp runs on fastmcp. An unpinned
+#                              resolution gives fastmcp 4.x with mcp 2.x; the bundle's offer
+#                              was measured at fastmcp 3.4.11 (ADR-095), and windows-mcp
+#                              advertises the same 21 tool names there as it does at 4.1.3 and
+#                              4.1.4 — byte for byte, only the version string the server
+#                              reports about itself differs, and that string is fastmcp's.
+#                              Freezing the runtime the bundle was measured against, rather
+#                              than letting a fresh resolution move it under the permission
+#                              table, is the choice this line records.
+#
+#   (noapi-google-search-mcp==0.3.2 left on 2026-11-14, ADR-183 — it is why mcp==1.30.0 was
+#   ever here, and the paragraph above carries that history. playwright==1.64.1 left with it:
+#   it had been named directly since ADR-182 only because the search package pulled it
+#   transitively and the pinned version's manifest decided WHICH chromium build that row's
+#   browser tools launched. Nothing this bundle runs launches a browser through python
+#   playwright any more — Maximus's own browser row is a node server started with
+#   --executable-path — so the bundle names no playwright at all.)
+#
+# Regenerate the lock with:
+#
+#   uv pip compile --generate-hashes --python-version 3.14 ^
+#       backend\requirements-mcp.in -o backend\requirements-mcp.txt
+#
+# and then write the comment block at the top of the .txt by hand — uv's own two-line
+# autograph follows it, and the block is where the same decisions are restated in the
+# generated file's own words.
+#
+# --generate-hashes is not decoration: scripts/fetch-mcp-env.ps1 installs with --require-hashes,
+# so a package that changed upstream between the resolution and the build is a build failure
+# rather than a bundle that silently carries a different tool list than the one the permission
+# table was written against.
+windows-mcp==0.8.8
+mcp==1.30.0

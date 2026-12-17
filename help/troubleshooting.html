@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — when something does not happen</title>
+<meta name="description" content="Troubleshooting Maximus: the window will not load, no sound, recognition is poor, a setting will not change, a job did not run, and where the log is.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">when something does not happen</p>
+<h1>Troubleshooting</h1>
+<p class="lede">
+  Most problems here are one of three things: the process never started, a setting is waiting for a
+  restart, or a capability this machine does not have was expected. Each question below says which of
+  the three it is, and where to look rather than what to guess.
+</p>
+
+<h2 id="start">Starting</h2>
+
+<details>
+  <summary>The window opens and says the connection was refused, or shows a blank page.</summary>
+  <p>
+    The window is a page served by the local process. If the process never came up, the window has
+    nothing to load, and what you see is the browser's own error rather than anything Maximus drew.
+  </p>
+  <p>
+    Read the launcher's output, not the window. <code>start.ps1</code> prints a line per check it made:
+    <code>ok</code>, <code>warn</code>, <code>FAIL</code>. A <code>FAIL</code> line is the reason, and it
+    names what it looked for. Then open the log —
+    <code>%LOCALAPPDATA%\Maximus\logs\maximus.log</code> — and read the last lines before the failure.
+  </p>
+  <p>
+    Two causes are worth checking by name: something else already using the port, and a data directory
+    that cannot be written to. The second is why <code>.\start.ps1 -DataDir D:\maximus-test</code> is a
+    useful first test — it starts against a throwaway store, so a broken install and a broken data
+    directory become different questions.
+  </p>
+</details>
+
+<details>
+  <summary>The window will not open at all — can I still read this?</summary>
+  <p>
+    Yes, and that is the reason it is written this way. These pages are a folder of ordinary HTML
+    files that came inside the application; nothing here is downloaded, and nothing here needs the
+    application running. Open the folder in the file manager and double-click <code>index.html</code> —
+    in a portable build it sits at <code>maximus-backend\help\index.html</code> — or run
+    <code>.\start.ps1 -Help</code>, which opens the same page in your browser and starts nothing.
+  </p>
+  <p>
+    The window's own <b>help</b> button does the same thing from inside the application, and when it
+    cannot, it says why in a line above the conversation instead of doing nothing.
+  </p>
+</details>
+
+<details>
+  <summary>The window is there, but the first chip in the bar is red and the typing box says it is waiting.</summary>
+  <p>
+    The window started and the process is not answering. The line under the chip says what the
+    application is doing about it — it retries, and it reports. If it never turns green, the process
+    exited after the window appeared, and the log is the only place that says why.
+  </p>
+</details>
+
+<details>
+  <summary>Where is the log, and how do I get more out of it?</summary>
+  <p>
+    <code>%LOCALAPPDATA%\Maximus\logs\maximus.log</code>, unless <code>logging.file</code> says otherwise.
+    Set <code>logging.level</code> to <code>DEBUG</code> while diagnosing and back afterwards; the file
+    is capped by size and old copies are kept in a fixed number, so it cannot quietly fill the disk. The
+    schedule writes its own log next to it.
+  </p>
+</details>
+
+<h2 id="settings">Settings</h2>
+
+<details>
+  <summary>I changed a setting and nothing happened.</summary>
+  <p>
+    Three different outcomes, and the panel tells you which one you got. The line it answers with says
+    either <i>applied and saved</i>, or <i>saved for the next launch, not applied to this one</i>, or
+    <i>not changed</i> with a reason. The middle one is the common case: the value is read once when the
+    process starts, so it is written as a plan. The panel then offers <b>restart now</b>.
+  </p>
+  <p>
+    A row that has no box at all is the third case: that setting is never changed from here, and the row
+    says where it is set instead.
+  </p>
+</details>
+
+<details>
+  <summary>A list setting was refused: "Input should be a valid tuple".</summary>
+  <p>
+    That spelling was a bug and it is fixed: a list of words — the wake words, the tool servers, the
+    three permission lists — is written in the box as a <b>comma-separated list</b>, the same way the
+    configuration file writes it. Type <code>maximus, computer</code>, not JSON. If you still see a
+    refusal, the message names the field and what it expected, and that sentence is the answer.
+  </p>
+</details>
+
+<details>
+  <summary>I typed an API key and the box is empty again. Did it save?</summary>
+  <p>
+    Yes, if the row now says a key is set. A credential box empties itself once sent on purpose: the
+    value is stored, and the interface refuses to keep a copy of it on screen. The row reports presence,
+    never the value — that is true of the log and this help page as well.
+  </p>
+</details>
+
+<h2 id="voice">Voice</h2>
+
+<details>
+  <summary>There is no microphone button, only a chip that says "no microphone".</summary>
+  <p>
+    That chip is a report, not a control: this build has a voice pipeline and found no way to capture
+    speech. The bubble on it names what was looked for. Usual causes: no capture device Windows will
+    give the process, <code>voice.enabled</code> off (which needs a restart), or a machine where the
+    system recogniser is not installed for the language you picked.
+  </p>
+</details>
+
+<details>
+  <summary>Recognition hears the wrong words, or the wrong language.</summary>
+  <p>
+    Check, in this order: the language box next to the microphone; which recogniser the chip says is in
+    use; whether the Whisper size you chose is actually on this machine (the row warns when it is not —
+    and Whisper then simply is not the recogniser answering, because it never quietly swaps to another
+    size); then the detector thresholds —
+    <code>voice.vad_threshold</code> for a noisy room, <code>voice.vad_hangover_ms</code> if you are
+    being cut off mid-sentence.
+  </p>
+</details>
+
+<details>
+  <summary>I picked a bigger Whisper model and nothing changed.</summary>
+  <p>
+    The application never downloads a model by itself, and it never picks another Whisper size behind
+    you. If the weights for the size you chose are not on this machine, the row says so and gives the
+    size of the download. What answers depends on the switch: with <code>voice.asr_engine</code> on
+    <code>auto</code> the Windows recogniser answers instead — and when the Whisper extra is installed
+    but the weights are not, the log and the row say <i>Whisper was not used</i> and name the size
+    that is missing; with it on <code>whisper</code>, speech input simply does not run until the
+    weights arrive. To install one, put the weights under <code>models\whisper\</code> in the data
+    directory — that is the whole procedure — and restart, because the size is read when the pipeline
+    is built.
+  </p>
+</details>
+
+<details>
+  <summary>The wake word does not wake it, or still answers to the old name.</summary>
+  <p>
+    <code>voice.wake_word</code> has to be on for a name to matter at all; with it off, every utterance
+    counts. The names themselves are a comma-separated list, and matching happens against what the
+    recogniser <i>heard</i> — so a name that is misheard does not wake it, and a word that sounds like
+    the name does. Both settings take effect on the next turn, not at the next start.
+  </p>
+</details>
+
+<details>
+  <summary>It answers in the wrong voice, or not at all.</summary>
+  <p>
+    <code>voice.auto_speak</code> decides whether an answer is spoken. <code>voice.tts_engine</code>
+    decides what produces it — the default <code>piper</code> reads a voice file from your data
+    directory, <code>system</code> uses the voices installed in Windows so the quality and the
+    available names are your machine's, and <code>none</code> means answers stay on screen. If nothing
+    is spoken with <code>piper</code>, the settings row says which half is missing: the synthesiser in
+    the build, or the voice files under <code>models\piper</code>. It does not fall back to the Windows
+    voice behind your back. A specific name in <code>voice.tts_voice</code> that this machine does not
+    have matches nothing; the language box is the usual way to change how it sounds.
+  </p>
+</details>
+
+<h2 id="answers">Answers</h2>
+
+<details>
+  <summary>An answer arrives empty, or stops halfway.</summary>
+  <p>
+    Raise <code>llm.max_tokens</code>. A model that thinks before answering spends part of that budget on
+    thinking, and when the budget runs out there, the answer is nothing at all. This is the single most
+    common cause of an empty reply from a reasoning model.
+  </p>
+</details>
+
+<details>
+  <summary>It takes a long time and then says it failed.</summary>
+  <p>
+    <code>llm.timeout_s</code> is how long one answer may take, and <code>llm.max_retries</code>
+    multiplies that wait. A server that is not running at all should fail in seconds — that is what
+    <code>llm.connect_timeout_s</code> is for — so a long wait means it connected and was working.
+  </p>
+</details>
+
+<details>
+  <summary>An answer states a date or hour that is wrong.</summary>
+  <p>
+    Every request already carries one line written by the application itself at the start of that
+    request — the model is told the date rather than asked to dig it out of a shell command — so a
+    wrong date is the <b>clock</b>, not the model. The line speaks <code>[clock].timezone</code>,
+    which is empty by default and then reads this machine's own zone; set it (or the
+    <code>daylight_saving</code> shift) in <a href="settings.html">settings</a> and the very next
+    ask speaks the new zone, no restart.
+  </p>
+</details>
+
+<details>
+  <summary>The top bar says "no model reported".</summary>
+  <p>
+    The name in that chip is what the server said about itself, never a name this application guessed.
+    Empty means the engine did not answer, or answered without naming a model. With
+    <code>llm.model</code> empty, Maximus asks the server for its own list — so an empty chip usually
+    means the server is not up rather than that a setting is wrong.
+  </p>
+</details>
+
+<h2 id="jobs">The overnight pass and the schedule</h2>
+
+<details>
+  <summary>The dream journal is empty after a night when it should have run.</summary>
+  <p>
+    In order: is <code>dream.enabled</code> on (it is off by default, and needs a restart); does the
+    panel say <i>armed for</i> a time or <i>no schedule</i>; was the machine asleep at that hour, and is
+    <code>dream.catch_up</code> on to make it up; and did the idle gate hold it — a held pass is not a
+    row anywhere: the pass <i>waits and retries</i> while the machine is busy, so a busy night delays
+    the journal rather than skipping it.
+  </p>
+</details>
+
+<details>
+  <summary>A job shows as failed, or as skipped, and I do not know which is worse.</summary>
+  <p>
+    They are different. <b>Failed</b> means it ran and something broke — the run row carries the error
+    and a sentence about it. A <b>skipped</b> row is written in exactly two shapes: the idle gate held
+    the run for thirty minutes and only then gave up on it, or the run's slot was taken by a
+    conversation of yours already in flight. A missed occurrence with <code>jobs.catch_up</code> off
+    writes no row at all — it stays missed, which is what off means. And the count line beside the
+    list names both families, "failed or were skipped", so a skip never hides inside a number that
+    reads as success.
+  </p>
+</details>
+
+<details>
+  <summary>A scheduled job did something I did not approve.</summary>
+  <p>
+    Check <code>permissions.allow</code>: a tool named there is used without a card, and a run nobody is
+    watching will use it. If a tool is not in that list, the job asked and nobody answered, the approval
+    timed out, and the call was refused — which is the behaviour you want from an unattended run.
+  </p>
+</details>
+
+  <details>
+    <summary>The nightly document walks did not happen.</summary>
+    <p>
+      In order: is <code>documents.enabled</code> on (off as shipped, and it needs a restart to arm —
+      the panel offers it when you flip the switch); does the panel say <i>armed for</i> an hour; was
+      the machine off at that hour, and is <code>documents.catch_up</code> on to make it up; and did
+      the idle gate hold it — embedding is heavy local work, so the clock <i>waits and retries</i>
+      while you are talking, and a walk it held off leaves no skip row anywhere: the panel's row for a
+      walk is written when the walk actually ran. Late, not lost, is the design.
+    </p>
+  </details>
+
+<h2 id="documents">The documents panel and the map</h2>
+
+<details>
+  <summary>The documents and map chips have disappeared from the bar.</summary>
+  <p>
+    No retrieval layer, no chips — they draw a corpus that exists. Check <code>rag.enabled</code>
+    (it decides before the first request and needs a restart), and the red dot on the documents
+    chip: that one means this build is missing the reading and embedding libraries, which a source
+    checkout fixes with <code>uv sync --extra rag</code>.
+  </p>
+</details>
+
+<details>
+  <summary>The map's search prints a small best cosine, or finds files I would not call related.</summary>
+  <p>
+    That is the search telling the truth. It ranks every file the collection holds against your
+    words and prints the best cosine it saw — a receipt, not a verdict. When the corpus does not
+    hold the subject, its closest things still rank first, and the printed number goes down as
+    they do. There is deliberately no hidden cutoff, because measured good and bad matches
+    overlap: try other words, and read the number before believing the picture. If you want the
+    search to actually thin out the picture, the small box between the keywords and <b>search</b>
+    already holds a <b>minimum cosine</b> — it opens at the 0.55 set on the row — and files below
+    your line are not drawn, so the plotted count answers the filter. If the map comes back empty
+    with a sentence saying none of them reaches your cosine floor, that floor — yours, the default
+    or one you typed — stood above every file the collection holds: lower the number, empty the box
+    (an empty box is no floor), press <b>reset</b> beside <b>search</b> to lift filter and floor in
+    one press, or change the words; that sentence is the floor speaking, not the index failing.
+  </p>
+</details>
+
+<details>
+  <summary>The projection dropdown answers that galaxies (or t-SNE, or UMAP) is not in this build.</summary>
+  <p>
+    That sentence is the designed answer, not a crash: those libraries ride the retrieval
+    payload, and only builds wrapped from the tree that added them carry it. Asking for one without
+    them <b>refuses the ask and draws nothing</b> — the sentence names the missing extra and how to
+    install it — because a map that quietly answered PCA while the dropdown said galaxies is a
+    receipt lying about its own picture. PCA takes over on its own only where the asked layout
+    itself cannot run — for galaxies, a collection below five files has no neighbourhood to
+    cluster; for t-SNE and UMAP, a cloud too small for their neighbourhoods, or one the library
+    refuses — and then the frame says in words which layout drew. A source checkout takes
+    <code>uv sync --extra rag</code>.
+  </p>
+</details>
+
+<details>
+  <summary>Many of the map's stars are grey, and the stats line says so.</summary>
+  <p>
+    Grey is the field: the files the clustering could not place in any galaxy. That is the
+    clustering speaking about vectors, not about files — a collection of things that do not read
+    alike has a wide field honestly, and the grey files are still indexed, still searchable,
+    still opened by a click. The stats line prints the counts beside the claim — how many galaxies
+    were found and how many field stars — a grey star's own tip calls it a <b>field star with no
+    galaxy</b>, and those counts stand for the whole corpus, so a cap or a filter never fakes a
+    smaller sky. If the stats line prints <b>no galaxy clause at all</b>, no clustering ran: the
+    collection is below five files or the clustering declined, and every star is grey.
+  </p>
+</details>
+
+<h2 id="tools">Tools</h2>
+
+<details>
+  <summary>An approval card appeared and the machine stayed silent.</summary>
+  <p>
+    Three shapes, and the log tells you which: <code>permissions.approval_sound</code> may be set to
+    off; <code>permissions.approval_sound_file</code> may point at a file that is not there, which
+    the log writes as the reason the ask was mute; or the build's own shipped cue did not survive
+    packaging, which the log says as <i>the shipped cue is missing at …</i>. None of these break
+    the ask — the card still waits for your hand exactly as long. And calls that never needed
+    asking are silent by design: the sound means one thing only.
+  </p>
+</details>
+
+<details>
+  <summary>The tools chip shows no number, or a server is listed but not connected.</summary>
+  <p>
+    No number means no server is defined, and the panel says whether the layer is switched off by
+    <code>mcp.enabled</code> or simply empty. A server that is listed and not connected shows the
+    problem it reported <i>and the last line that server wrote about itself</i>, which is usually the
+    reason: a runtime that is not installed, a command that is not on this machine, a startup slower
+    than <code>mcp.connect_timeout_s</code>, or a library the server was written against that no longer
+    has the module it imports. A server added as an <b>address</b> writes no line of its own; the reason
+    there is this program's sentence about the connection — an address it refuses, an endpoint that is
+    not answering, or a handshake slower than <code>mcp.connect_timeout_s</code>. The row gets a
+    <b>start again</b> button while it is in that state.
+  </p>
+  <p>
+    And if you turned one on and cannot find its tools: the per-tool switches are drawn from what the
+    server advertised, so a server that never connected has nothing to list. That is a missing menu, not
+    an empty one, and the row says so.
+  </p>
+</details>
+
+<details>
+  <summary>I added a tool server and it did not start.</summary>
+  <p>
+    Pressing <b>add server</b> starts it — or dials its address — straight away, so the first thing to
+    read is the row's own problem line: a floating version, a command that is not on this machine, an
+    address this build refuses (cleartext to a machine that is not this one, or a password inside the
+    address), or a transport it does not speak. If the panel said the row was <i>written</i> rather than
+    started, this build has no tool servers at all — <code>mcp.enabled</code> is off — and the definition
+    is waiting for a launch that has them.
+  </p>
+</details>
+
+<details>
+  <summary>A screenshot was taken and no picture appeared in the conversation.</summary>
+  <p>
+    Most often the tool <i>saved</i> the picture instead of returning one. The browser tool does that
+    whenever it is given a file name: the answer then names a path, and the file is in
+    <code>browser.output_dir</code>. Ask for the picture itself — no file name — and it is painted
+    inside the answer it was taken for. Only a turn with no answer on screen — a job run, or a turn this
+    window joined after it began — keeps the picture down in the activity line instead.
+  </p>
+  <p>
+    Otherwise it was too big for one call: more than 2 MB in one picture, more than 4 pictures, or more
+    than 4 MB of pictures in total. The assistant reads a sentence naming which of those it hit, and it
+    will tell you. A type a browser cannot draw as an image is refused the same way, and the type is named.
+  </p>
+  <p>
+    Nothing here saves the picture for you. Maximus writes no copy of it to disk, so the file a browser tool
+    chose to write is the only one that exists.
+  </p>
+</details>
+
+<details>
+  <summary>The answer names a picture it drew, and no picture is shown.</summary>
+  <p>
+    It is read now, with limits. A model that drew a chart with a shell command writes the file into its
+    answer as a Markdown image, and the transcript itself still loads nothing: what you get in the prose
+    is a chip with the caption, and the picture is painted under the words from the file Maximus read.
+    That works only for a file <b>inside the working directory the shell was told to use</b> — with no
+    <code>[shell] cwd</code> in <code>config.toml</code>, <code>data/workspace</code>. A path outside it
+    is never opened, whatever it points at.
+  </p>
+  <p>
+    When the picture does not appear, the answer says which of these it is, in the place the picture
+    would have been: the file is not there, it is outside the working directory, it is not a type a
+    browser can draw, or it went past 2 MB for one picture, 4 pictures, or 4 MB for the whole answer. A
+    text file named <code>.png</code> is refused by what its bytes are rather than by its name.
+  </p>
+  <p>
+    Nothing is copied. The file is read again every time the conversation is opened, so if you delete it
+    the answer keeps its words and its sentence and stops showing the picture — which is also what
+    happens to a conversation from before this build: the picture was never stored, so the file is the
+    only copy there is.
+  </p>
+</details>
+
+<details>
+  <summary>The help button is missing from the top bar.</summary>
+  <p>
+    The button appears only when the process reports that it ships help pages. A build that does not
+    carry the help folder does not offer a button that opens nothing — the same rule every other control
+    in the bar follows. If you are running the application from source rather than a package, the help
+    folder has to be present next to the repository root.
+  </p>
+</details>
+
+<h2 id="files">A file you attached</h2>
+
+<details>
+  <summary>I picked a file and the chip says "not attached".</summary>
+  <p>
+    The sentence under the chip is the reason, in the same words the store used, and it is left there on
+    purpose: a chip that vanishes after a refusal looks exactly like a file the application lost. The
+    usual four: the file is over <b>4 MiB</b> (the line prints both numbers), the file is empty, the name
+    has nothing usable in it, or this conversation already holds <b>32</b> attached files — in which case
+    the advice that comes back is to start a new conversation.
+  </p>
+</details>
+
+<details>
+  <summary>The <b>Attach</b> button is greyed out.</summary>
+  <p>
+    Two reasons. If this message already has <b>4</b> files — the limit for one message — the bubble on
+    the button says so in those words instead of its usual sentence. If it is not that, the button is
+    waiting on a process this window cannot reach, and the first chip in the bar is the one that reports
+    it.
+  </p>
+</details>
+
+<details>
+  <summary>The chip sits on "uploading…" and <b>Send</b> will not light up.</summary>
+  <p>
+    <b>Send</b> waits for a copy that is still in flight rather than sending a message without it — that
+    is deliberate, and it is why <kbd>Enter</kbd> does nothing either. If the chip never changes, the
+    request did not come back, and the first chip in the bar is the answer: red means this window is no
+    longer talking to the process, and nothing is being uploaded.
+  </p>
+</details>
+
+<details>
+  <summary>The assistant says it cannot see inside the file I attached.</summary>
+  <p>
+    It depends on the kind of file. A picture you attached — a PNG, JPEG, GIF or WebP of <b>2 MiB</b>
+    or less — is sent to the engine as a picture, so if the assistant still cannot describe it, your
+    engine or model may not be one that can look at pictures. Every other file arrives as a name, a
+    size and a path with a sentence about it, so reading it takes a <b>tool</b>, and that call is
+    asked about with a card like any other. If no tool that can open a path is switched on, or that
+    one tool's function is switched off in the tools panel, the assistant says it cannot see inside
+    rather than guessing from the filename.
+    <a href="tools.html#attached-files">Tools and attachments</a> is the page for that.
+  </p>
+</details>
+
+<details>
+  <summary>I removed the chip, or reloaded the window. Is the file gone from my disk?</summary>
+  <p>
+    No, and nothing in this build deletes an attachment — not <b>Remove</b>, not a new conversation, not
+    a reload. A reload drops the chips, because nothing is attached to anything until a message is sent,
+    but the copy the process already wrote stays where it is. To remove one for good, delete
+    <code>attachments\&lt;conversation id&gt;</code> in the data directory.
+  </p>
+</details>
+
+<h2 id="about">About this build</h2>
+
+<details>
+  <summary>The <b>about</b> panel refuses to give a build date.</summary>
+  <p>
+    That is the panel working. It will name a date only by one of two routes: a stamp written by the
+    packaging step, or a real git checkout it just read — and it says which of the two it used, because
+    they are different facts. A copy that carries no stamp and is not a checkout says it cannot name a
+    date and names what it looked for. It never uses a file's modification time, which would date the
+    copy on your disk rather than the software.
+  </p>
+</details>
+
+<details>
+  <summary>The licence list says some licences could not be read.</summary>
+  <p>
+    The count is printed with the reasons the report itself gave — usually that a package is not in this
+    machine's download cache, or is locked at a version that was never unpacked here. The panel repeats
+    those reasons rather than smoothing them over, and it never claims a licence it did not open — a copy
+    whose report gives no reasons says exactly that. The rows <b>carrying an obligation</b> are counted in
+    their own line and listed by name under it, because those are the ones someone has to read before this
+    build is handed to anyone else.
+  </p>
+</details>
+
+<h2 id="help">Still stuck</h2>
+<p>
+  The shortest useful report is: which chip was what colour, what the launcher printed, and the last
+  twenty lines of the log. Every one of those is something the application measured rather than
+  something you noticed, which is why they answer the question.
+</p>
+<p>
+  Every setting named on this page, with its default and its limits:
+  <a href="settings.html">the settings reference</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

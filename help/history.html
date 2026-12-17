@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — conversation history: continuing, exporting and deleting past conversations</title>
+<meta name="description" content="Every exchange is written down as it happens. The history panel is where you can see that record, go back and continue an older conversation, write one out as a markdown file, or remove one for good — and what a removal takes with it.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="dream.html">Dream</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">what this machine has kept</p>
+<h1>Conversation history</h1>
+<p class="lede">
+  Everything you say here and everything the assistant answers is written down as it happens, in a
+  database in your data directory. That is what makes the overnight pass, the memory and the
+  searchable log possible. It also means the record grows for as long as you use the program — and
+  the history panel is the place you get to look at that record, go back and <b>continue</b> one of
+  the conversations in it, take a copy of one out of it, or remove one.
+</p>
+
+<div class="callout">
+  <p>
+    Deleting a conversation here is <b>not</b> like closing a tab. It removes the rows, and the
+    database takes the attached-file copies and the unread journal entries with them. There is no
+    undo. The export button costs nothing, so export first if you are unsure — that is what it is
+    there for.
+  </p>
+</div>
+
+<h2 id="what">What is kept, and where</h2>
+<p>
+  The log is the raw record: your words, the answer, and a marker saying how much of that answer
+  finished. It is <b>append-only</b> — the database itself refuses an update to a message row, so
+  "the model said X" cannot be quietly rewritten afterwards. A correction becomes a new message, not
+  an edit of the old one.
+</p>
+<p>
+  Conversations are separated by a boundary rather than by a folder. Pressing <b>new conversation</b>
+  in the composer closes the one you were in and starts another; nothing is deleted by that, and the
+  overnight pass still reads what you had said. The history panel lists those conversations, most
+  recently used first.
+</p>
+<p>
+  The list is <b>paged</b>, fifty conversations at a time, with <b>show <i>n</i> more</b> at the
+  bottom. A year of use is a few hundred conversations, and a single answer carrying every one of
+  them would be a message this window could not paint. The count above the list is the store's total,
+  not a count of the rows on screen.
+</p>
+
+<h2 id="panel">What a row tells you</h2>
+<p>
+  Press <b>history</b> in the top bar — it sits just left of <b>settings</b>. Each row says:
+</p>
+<ul>
+  <li><b>when it was last used.</b> Printed exactly as the backend wrote it, with the offset shown,
+    because a list of conversations sorted by a time this window invented is a list you cannot
+    trust.</li>
+  <li><b>how much is in it</b> — the message count, and the number of attached-file copies if there
+    are any.</li>
+  <li><b>what was said in it</b> — the first line that had anything on it, cut short. It is a marker
+    for finding a conversation, not a summary of it.</li>
+  <li><b>its id</b>, which is the only stable part of the row: the date moves when a conversation is
+    used again, and the first line is whatever happened to be said first. The id is also the second
+    half of the name of any file exported from it.</li>
+  <li>a red chip when deleting it would move the journal's numbers — see
+    <a href="#delete">what goes with it</a>.</li>
+</ul>
+<p>
+  There is no name to give a conversation, and no name is shown. The database has a title column that
+  this build has never written anything but a placeholder into, and a column of the word
+  <i>Conversation</i> repeated down a list would look like a feature rather than like an absence.
+</p>
+<p>
+  Under each row are <b>export</b> and <b>load</b> — the two that change nothing on disk — and
+  after them <b>delete</b>, the one that removes rows. The conversation you are typing into carries
+  no <b>load</b> and no <b>delete</b>, and says <i>this conversation</i> in their place.
+</p>
+<p>
+  <b>re-read</b> asks for the list again. Nothing else in this program can change it while you watch —
+  but a second window, or a delete that was refused here and honoured there, is a reason to look
+  rather than to trust what is on screen.
+</p>
+
+<h2 id="load">Going back and continuing one</h2>
+<p>
+  <b>load</b> makes that conversation the one you are typing into. Its messages appear in the window,
+  and the next answer is told about them — the same rows the assistant would have been told if you had
+  restarted the program with that conversation still current, which is why the button reads the log
+  rather than anything this window remembers.
+</p>
+<p>
+  Nothing is written and nothing is deleted. The conversation you were in keeps every row it has and
+  stays in this list, and its own <b>load</b> button opens it again; the row marked <i>this
+  conversation</i> is the one being written into, so there is nothing to remember about which is
+  current. Pressing <b>new conversation</b> in the composer is the other half of the same pair: it
+  closes this one and opens an empty one, and both stay in this list.
+</p>
+<p>
+  Two things are cleared when you load, because they belong to the conversation you were in: a question
+  typed into the box but never sent, and any files you had picked and uploaded but not attached to a
+  message. Nothing was stored either way — but leaving them above a transcript that has just changed
+  underneath them would read as though they had come with the new rows.
+</p>
+<p>
+  If an answer was still being written when you pressed <b>load</b>, it is stopped first, and its
+  exchange is filed under the conversation it was asked in rather than the one you are opening. The
+  banner says that happened, because an answer that stops mid-sentence should say why.
+</p>
+<p>
+  A long conversation paints its <b>fifty most recent messages</b> and the banner names how many it
+  holds in total, so the count on screen is never the claim. The assistant is told the most recent
+  thirty of them — the same window it keeps for any conversation, and the reason a very old thread can
+  be continued without the whole of it being re-read.
+</p>
+<p>
+  Every window on this machine moves together. There is one log and one conversation being written
+  into, not one per window, so a <b>load</b> in one window changes what the other is writing into as
+  well — and the row that was live stops offering <b>delete</b> and starts saying <i>this
+  conversation</i> in both of them.
+</p>
+<p>
+  What it refuses, in words rather than by doing nothing: a conversation that is already the one you
+  are in, and an id this program never wrote. A refused load paints nothing and moves nothing.
+</p>
+
+<h2 id="export">Writing one conversation out</h2>
+<p>
+  <b>export</b> writes that conversation to a markdown file. Nothing about the conversation changes
+  and nothing is removed: the file is a copy, and the sentence that answers the write names where it
+  landed.
+</p>
+<p>
+  The directory is <b>exports</b> inside your data directory — by default
+  <code>%LOCALAPPDATA%\Maximus\exports</code> — and it is named at the top of the panel before you
+  press anything. You cannot choose somewhere else, and that is deliberate: this window is granted no
+  file dialog at all, so there is no save box to open, and a path typed into a page and sent over the
+  socket is a string the filesystem has no way to check. The program picks the location and tells you
+  what it picked.
+</p>
+<p>
+  The file is named from the conversation itself — its own date and its id — so two exports of two
+  conversations never land on each other, and re-exporting the same one replaces that file rather
+  than accumulating <i>(1)</i>, <i>(2)</i>. It is written under a temporary name and then moved into
+  place, so a file is either complete or not there at all.
+</p>
+<p>
+  Inside, the header answers <i>which conversation is this and how complete is it</i> before any of
+  the conversation appears: the id, the span of dates, how many messages, when it was exported and
+  which build wrote it. Then each message under its own heading with its own timestamp and, for an
+  answer, the model that produced it. Three things are marked rather than dropped:
+</p>
+<ul>
+  <li>an answer that was <b>stopped</b> part way through, and one that <b>failed</b> — you watched it
+    stop, and a transcript that quietly omits it reads as though it had never been asked for;</li>
+  <li>the <b>name</b> of any file you attached to a message — the copy's path is not in the file, and
+    the copy itself is not copied into it;</li>
+  <li>a line saying <b>only the first <i>n</i> messages are here</b> when the conversation is longer
+    than one export reads. Nothing is cut mid-sentence without saying so.</li>
+</ul>
+
+<h2 id="delete">Removing one for good</h2>
+<p>
+  <b>delete</b> asks first. The first click only arms the button; the second one says, in its own
+  label, how many messages it is about to take. Clicking away cancels it. Only one row can be armed
+  at a time, because arming a second one is you changing your mind about the first.
+</p>
+<p>
+  What goes with the conversation is decided by the database schema, which declared these cascades
+  before anything in the build could delete a row:
+</p>
+<ul>
+  <li>every <b>message</b> in it;</li>
+  <li>the <b>copies of any files you attached</b> to it, under the data directory. Your originals
+    were never opened by this program, so nothing done here can damage them;</li>
+  <li>the <b>entries the overnight pass had not read yet</b>. Those are this conversation's raw
+    material for the next pass; with the conversation gone there is nothing left to read.</li>
+</ul>
+<p>
+  The conversation you are typing into is <b>refused</b>, in words, however the row was drawn:
+  removing the rows you are looking at, under a window still showing them, is not a decision anyone
+  should be able to make by accident. Start a new conversation, or <a href="#load">load another
+  one</a>, and this one becomes an older row — deletable like the rest, and openable again from here.
+</p>
+<p>
+  If a file refuses to go — it is open somewhere, or a cleaner got to it first — the panel says so and
+  names the path. The conversation is gone either way, and a leftover file is something you have to be
+  able to find.
+</p>
+
+<h2 id="survives">What a delete does not touch</h2>
+<p>
+  <b>Memories stay.</b> A note the assistant kept because of that conversation outlives it: the
+  memory panel still lists it, with the link to the message it came from cleared. That is a deliberate
+  split — the log is what was said, memory is what was concluded, and they are stored as separate
+  layers so you can act on one without destroying the other. If a memory is now wrong because the
+  conversation that justified it is gone, <a href="memory.html">correct or forget it</a> in the memory
+  panel; deleting the conversation is not how you do that.
+</p>
+<p>
+  The <a href="dream.html">journal</a> keeps its record of the passes that already ran. What moves is
+  the count of unread entries, which is why a row carrying them wears a red chip before you press
+  anything.
+</p>
+
+<h2 id="not">What this panel does not do</h2>
+<ul>
+  <li><b>It does not search.</b> It is a list, newest first, paged. Finding a phrase inside an old
+    conversation means paging to it, or reading the exported file.</li>
+  <li><b>It does not edit or rename.</b> The log is append-only, and the panel keeps that rule rather
+    than offering a control the database would refuse.</li>
+  <li><b>It does not restore.</b> There is no trash and no undo. <a href="#load">load</a> brings back
+    a conversation that is still in the log, not one you deleted — the copy you exported is the way
+    back to that.</li>
+  <li><b>It does not empty the log.</b> There is no "delete everything" button here, and one
+    conversation at a time is the only way through the list.</li>
+  <li><b>It does not decide where files go</b>, and shows you where they do.</li>
+</ul>
+
+<p>
+  Related: <a href="memory.html">memory</a> (what survives), <a href="dream.html">the overnight
+  pass</a> (what reads the log), <a href="privacy.html">where these files are and what leaves the
+  machine</a>, and <a href="settings.html">the settings reference</a> for the data directory.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

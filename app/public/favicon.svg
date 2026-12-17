@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The core: a lit centre, a shell, one orbit. Same reading as the live 3D scene. -->
+  <circle cx="32" cy="32" r="13" fill="none" stroke="#c4a6ff" stroke-width="3" />
+  <ellipse
+    cx="32"
+    cy="32"
+    rx="26"
+    ry="10"
+    fill="none"
+    stroke="#7f8cff"
+    stroke-width="2"
+    transform="rotate(-24 32 32)"
+  />
+  <circle cx="32" cy="32" r="4" fill="#e6d9ff" />
+</svg>

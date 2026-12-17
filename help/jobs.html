@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — scheduled jobs</title>
+<meta name="description" content="Standing instructions Maximus runs on a clock: how a schedule is counted, what a run does, and how to read the run log.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">on a clock</p>
+<h1>Scheduled jobs</h1>
+<p class="lede">
+  A job is a question you ask on a schedule instead of asking every morning. It is not a script and it
+  is not a macro: the job holds a prompt, and when its turn comes the assistant answers that prompt as
+  if you had just asked it — with the tools you have allowed and the memory it has.
+</p>
+
+<h2 id="shape">What a job is made of</h2>
+<p>
+  Four things: a <b>name</b>, a <b>start time</b>, a <b>count and a unit</b>, and one or two
+  <b>prompts</b>.
+</p>
+<dl class="settings">
+  <dt>the name</dt>
+  <dd><p class="why">What the run log is filed under. Worth choosing once: renaming a job does not
+    rename the runs it already produced, so the history keeps the old label and the two have to be read
+    together afterwards. Nothing about the schedule depends on it, and it is not a
+    permission.</p></dd>
+  <dt>the start time</dt>
+  <dd><p class="why">The moment the series is counted from, on <b>this machine's clock</b> — not a
+    one-off appointment. A daily job starting on the 14th at 09:00 runs at 09:00 on the 15th, the 16th
+    and every day after, and the first run is simply the next occurrence that has not passed. A start
+    time in the past is normal and means "the series began earlier". It is sent without a timezone
+    offset on purpose: the backend refuses one, because a job set against a clock it cannot read is a
+    job that runs at the wrong hour twice a year.</p></dd>
+  <dt>the count and the unit</dt>
+  <dd><p class="why">How far apart the occurrences are. The unit is one of minute, hour, day, week,
+    month or year, and the count says how many of them: 15 with <i>minute</i> is a quarter of an hour,
+    2 with <i>week</i> is a fortnight.</p></dd>
+  <dt>the prompts</dt>
+  <dd><p class="why">The first prompt is what runs. The second one is optional and means something
+    specific: with it filled in, the first prompt runs <b>once</b> — the first time the job fires — and
+    the second runs every time after. That is how a job that has to introduce itself once and then
+    settle into a routine is written.</p></dd>
+</dl>
+
+<h2 id="runs">What a run does, and where you see it</h2>
+<p>
+  When a job fires, its prompt is answered as a turn. That turn does <b>not</b> appear in the
+  conversation on your screen — a machine's schedule should not be dropped into the middle of what you
+  were doing. It is filed in the run log instead, and the log is what the panel shows: each run with
+  its start, its status, who asked for it (the clock or you), the output it produced, and a sentence
+  in plain language about why it went the way it did.
+</p>
+<p>The statuses are worth reading carefully, because two of them are not failures:</p>
+<ul>
+  <li><b>completed</b> — it ran and answered.</li>
+  <li><b>failed</b> — it ran and something broke. The error and the note say what.</li>
+  <li><b>skipped</b> — it did not run, on purpose: the idle gate held it, or the occurrence passed while
+    the machine was off and catch-up is off. A skipped run is not a bug, and the panel does not dress it
+    as one.</li>
+  <li><b>cancelled</b> — it was stopped part way.</li>
+  <li><b>running</b> — it is happening now, which is the one state the chip in the top bar marks with a
+    dot.</li>
+</ul>
+<p>
+  A long output is cut, and the row says so rather than showing you half of it and staying quiet about
+  the other half.
+</p>
+
+<h2 id="panel">The panel</h2>
+<p>
+  Press <b>scheduled jobs</b> in the top bar. The number beside it counts <b>enabled</b> jobs, because a disabled
+  job is not going to run and counting it would be a claim the clock is not making; a second number
+  appears when any recorded run ended in error. In the panel you can write a job, edit one, switch one
+  off without deleting it, run one immediately, stop a run, delete a job, and refresh the log.
+  <b>Writing a job never runs it</b> — "run now" does, and it writes the same log row a scheduled run
+  writes, so a manual run and a scheduled one are not two different kinds of record.
+</p>
+
+<h2 id="settings">The settings behind the schedule</h2>
+<dl class="settings">
+  <dt><code>jobs.enabled</code></dt>
+  <dd><p class="why">The machine-wide switch, armed when the process starts. Off, jobs exist and are
+    listed, and the clock is held back. It is read at launch, so changing it waits for the next
+    start.</p>
+    <p class="facts">default on · takes effect at the next start</p></dd>
+  <dt><code>jobs.idle_only</code></dt>
+  <dd><p class="why">Whether a run waits until the assistant is idle. On, a job will not start in the
+    middle of a conversation you are having; the occurrence is then recorded as skipped or made up,
+    depending on the next setting.</p>
+    <p class="facts">default on</p></dd>
+  <dt><code>jobs.catch_up</code></dt>
+  <dd><p class="why">Whether an occurrence that passed while this machine was asleep or switched off is
+    made up at the next chance. On, a laptop that was shut at 09:00 still does the morning job when you
+    open it; off, that occurrence is simply gone.</p>
+    <p class="facts">default on</p></dd>
+  <dt><code>jobs.run_timeout_s</code></dt>
+  <dd><p class="why">How long one run may take before it is cut off.</p>
+    <p class="facts">default 600 seconds</p></dd>
+  <dt><code>jobs.max_output_chars</code></dt>
+  <dd><p class="why">How much of a run's answer is kept in the log.</p>
+    <p class="facts">default 4000 characters</p></dd>
+  <dt><code>jobs.log_file</code></dt>
+  <dd><p class="why">Where the schedule writes its own log. Empty means a <code>jobs.log</code> under
+    the log directory of your data directory.</p>
+    <p class="facts">default empty · takes effect at the next start</p></dd>
+</dl>
+
+<div class="callout warn">
+  <p>
+    A job runs unattended, which is the point of it and the reason to be careful with it. It uses the
+    same permissions as a conversation: if a tool needs approval and nobody is at the machine to give
+    it, the approval times out and the call is refused — the run continues without that step. Before
+    leaving a job that touches files or a browser, read
+    <a href="tools.html">tools and approvals</a> and decide deliberately what it may do alone.
+  </p>
+</div>
+
+<p>
+  Related: <a href="dream.html">the other thing that runs overnight</a>,
+  <a href="skills.html">skills</a> (a standing instruction you activate rather than schedule), and
+  <a href="settings.html">the settings reference</a>.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

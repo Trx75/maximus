@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — memory: what it remembers about you</title>
+<meta name="description" content="The notes Maximus keeps about you: where they come from, how many are read back into an answer, and how to correct, resolve or forget one.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">what it knows about you</p>
+<h1>Memory</h1>
+<p class="lede">
+  Memory is a list of short notes, not a recording. Each one says something like "the user lives in
+  Lyon" or "the user prefers short answers". They are the difference between an assistant that asks
+  you the same question every week and one that stops asking — and they are the reason the memory
+  panel is on the top bar rather than buried in a settings page.
+</p>
+
+<h2 id="shape">What a note is</h2>
+<p>
+  A note has three parts — what it is about, which attribute of it, and the value — plus three things
+  the system records about the note itself:
+</p>
+<ul>
+  <li><b>where it came from.</b> Either <i>you said</i>, or <i>the assistant inferred</i>. These are
+    not the same kind of claim and the panel never blurs them.</li>
+  <li><b>how confident it is.</b> A percentage, shown as a small chip. An inference at 60% is a guess
+    that has not been confirmed by anything.</li>
+  <li><b>what state it is in.</b> Active, <i>in conflict</i> with another note, or <i>replaced</i> by a
+    later one. A replaced note is kept rather than deleted, because the history of what the assistant
+    believed is part of the record.</li>
+</ul>
+<p>
+  Notes live in the database in your data directory. They are not sent anywhere on their own — they
+  are read back into the prompt, which means they go wherever the engine is
+  (<a href="engine.html">the engine page</a> says what that implies).
+</p>
+
+<h2 id="panel">The memory panel</h2>
+<p>
+  Press <b>memory</b> in the top bar. What you can do there:
+</p>
+<dl class="settings">
+  <dt>read it</dt>
+  <dd><p class="why">The panel opens on the most recent notes and says how many it is showing. The list
+    is deliberately short — the box under it searches the whole store, so "I cannot find it" and "it is
+    not there" are different questions.</p></dd>
+  <dt>add one yourself</dt>
+  <dd><p class="why">The <b>remember</b> form takes one sentence in your own words, and offers the
+    subject and attribute as separate boxes. Ctrl+Enter saves, Escape throws the draft away.</p></dd>
+  <dt>correct one</dt>
+  <dd><p class="why"><b>correct</b> opens the wording in a box. Saving is a revision: the old wording
+    stays in the record and the change is attributed to you. The save button stays greyed until the
+    text is actually different.</p></dd>
+  <dt>forget one</dt>
+  <dd><p class="why"><b>forget</b> asks once more — the button changes to <b>sure?</b> — and the second
+    press removes it. Forgetting is the right action for a note that is none of the assistant's
+    business; correcting is the right action for a note that is right about the wrong thing.</p></dd>
+  <dt>resolve a conflict</dt>
+  <dd><p class="why">When two notes contradict each other, both are shown together. <b>keep this
+    one</b> merges the pair, which cannot be undone from here; <b>both stand</b> closes the pair and
+    leaves both active, which is the right answer more often than it sounds — two notes that look
+    contradictory often describe two different times.</p></dd>
+</dl>
+
+<h2 id="how">How a note gets written in the first place</h2>
+<ol>
+  <li><b>You say so.</b> With <code>memory.remember_tool</code> on, the assistant can write a note when
+    you tell it something worth keeping. It is a tool like any other, so it is visible in the
+    conversation.</li>
+  <li><b>You write it.</b> The form in the panel. This is the only route where the wording is exactly
+    yours.</li>
+  <li><b>The overnight pass proposes it.</b> The consolidation job reads your conversations and stages
+    candidates. Nothing reaches memory from that route unless you accept it in the journal, or unless
+    you switched on auto-approval there — which is off until you do. See
+    <a href="dream.html">the dream journal</a>.</li>
+</ol>
+
+<h2 id="readback">How notes are read back into an answer</h2>
+<p>
+  When you ask something, the assistant is handed <b>at most six notes and 1 200 characters</b> of
+  them, in a block that is labelled as data rather than as instructions. Which six is decided by a
+  plain full-text search over the words in what you just said — no model, nothing downloaded, and
+  the notes that match most come first. A word written hard against an apostrophe is searched for as
+  that word: <code>l'assistant</code> looks for <em>assistant</em>. Kept whole, the search engine
+  would read it as two words standing next to each other and find nothing at all — a defect the
+  measurement below found, and it landed on precisely the languages this machine's dictation is set
+  up for.
+</p>
+<p>
+  If that search finds <b>nothing at all</b>, it is asked one more time with the words the store
+  already holds that are closest to the ones you typed. That is what makes a typo survivable: a
+  search for "cofee" is pointed at "coffee", and the note about coffee comes back instead of
+  nothing. It is deliberately narrow, and it only reaches the notes you are handed: the search box
+  in the memory panel searches for the words you typed, under the same spelling rules every search
+  here uses, and never swaps in a word you did not type. A word four letters long is never
+  corrected, because at four letters almost every word is one letter away from a different word; a
+  longer word is only corrected when it is one letter off, or two letters off at the <em>end</em>
+  of a word the store holds, which is what a plural or a past tense looks like. And it only
+  happens when the first search came back empty — a search that already found something is never
+  widened, because the only thing adding words to a working search can do is make the ranking worse.
+</p>
+<p>
+  What this does not do is understand. Ask the same thing in other words, with no shared word —
+  "is seafood okay for me" when the note says "vegetarian but eats fish" — and it will still miss.
+  That gap is measured and reported on this machine rather than hidden, and closing it needs a kind
+  of search this build does not have.
+</p>
+
+<h2 id="settings">The four settings</h2>
+<dl class="settings">
+  <dt><code>memory.enabled</code></dt>
+  <dd><p class="why">Whether there is a memory layer at all. Off, the panel reports that this build has
+    no memory layer, and the assistant answers from the conversation in front of it only.</p>
+    <p class="facts">default on</p></dd>
+  <dt><code>memory.recall_limit</code></dt>
+  <dd><p class="why">How many notes are read back into each answer. More is not automatically better:
+    the notes compete for the same space, and a note that pushes out a more relevant one makes the
+    answer worse.</p>
+    <p class="facts">default 6</p></dd>
+  <dt><code>memory.recall_max_chars</code></dt>
+  <dd><p class="why">The size of the block those notes are written into. It is the ceiling that decides
+    what "too many notes" means in practice.</p>
+    <p class="facts">default 1200 characters</p></dd>
+  <dt><code>memory.remember_tool</code></dt>
+  <dd><p class="why">Whether the assistant may write a note while you are talking to it. It is read when
+    the tool list is built, so changing it waits for the next start.</p>
+    <p class="facts">default on · takes effect at the next start</p></dd>
+</dl>
+
+<h2 id="honest">What this is not</h2>
+<p>
+  It is not a transcript. The full conversation is stored separately and the consolidation pass reads
+  it; memory is what that pass thought was worth keeping out of it. It is not a database you edit with
+  SQL — the panel is the interface, and the panel is deliberately small, because the operation that
+  matters is you noticing a wrong note and correcting it.
+</p>
+<p>
+  And it is not hidden: if you want to know what an assistant thinks it knows about you, that list
+  should be one click away and readable in plain language. That is why the chip is in the bar.
+</p>
+
+<p>
+  Related: <a href="dream.html">the overnight pass that fills this</a>,
+  <a href="privacy.html">where these files are and what leaves the machine</a>, and
+  <a href="settings.html">the settings reference</a> for the exact limits.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

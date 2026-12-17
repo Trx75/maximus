@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — voice: the microphone, the wake word, recognition and speech</title>
+<meta name="description" content="How Maximus hears and speaks: opening the microphone, the wake word, the language, the Whisper sizes, tuning recognition, and the voice that answers.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">hearing and being heard</p>
+<h1>Voice</h1>
+<p class="lede">
+  Four separate things have to work for a spoken conversation: a microphone that is open, a way to
+  decide when you have started and stopped talking, a recogniser that turns sound into words, and a
+  voice that reads the answer back. Each is its own setting, and each fails in a different way — which
+  is why they are described separately rather than as one "voice on" switch.
+</p>
+
+<div class="callout">
+  <p>
+    In a fresh installation the voice pipeline is <b>off</b> (<code>voice.enabled</code> is false).
+    The application still reads and answers by text. Turning it on is a setting that needs a restart,
+    because the microphone and the models are opened when the process starts.
+  </p>
+</div>
+
+<h2 id="open">Opening the microphone</h2>
+<p>
+  The microphone chip in the top bar is the only way in. Nothing is captured until you press it, and
+  closing it takes the capture path down with it — the process is not listening in the background
+  waiting for a word. If the chip instead reads <b>no microphone</b>, that is a report and not a
+  button: this machine has a voice pipeline and no way to capture speech, so there is nothing to
+  open. The bubble on that chip says what was looked for.
+</p>
+<p>
+  Two states are worth naming, because the interface uses them. With the wake word off, an open
+  microphone means the assistant is ready for you to speak. With the wake word on, it waits in
+  <b>standby</b> until it hears your name and then becomes <b>armed</b> for one turn. The chip shows
+  which of them you are in.
+</p>
+
+<h2 id="wake">The wake word and the sleep words</h2>
+<dl class="settings">
+  <dt><code>voice.wake_word</code></dt>
+  <dd>
+    <p class="why">Whether the assistant waits for a name before it answers. On — the shipped default
+    since 2026-11-16, because a microphone opened on purpose should wait for its name before the
+    room's speech becomes a request — means it ignores everything until you say the word; off means
+    every utterance counts, which suits the person sitting at the machine.</p>
+    <p class="facts">default on · changes on the next turn</p>
+  </dd>
+  <dt><code>voice.wake_words</code></dt>
+  <dd>
+    <p class="why">The names it listens for. More than one is allowed, and they are matched against
+    what the recogniser heard rather than against the audio, so a name that sounds like another word
+    will bring the assistant up for that other word too.</p>
+    <p class="facts">default <code>maximus</code> · write several as a comma-separated list</p>
+  </dd>
+  <dt><code>voice.sleep_words</code></dt>
+  <dd>
+    <p class="why">Words that put it back to standby on purpose — a way to end a session out loud
+    instead of reaching for the mouse.</p>
+    <p class="facts">default <code>merci maximus</code>, <code>thank you maximus</code></p>
+  </dd>
+  <dt><code>voice.wake_timeout_s</code></dt>
+  <dd>
+    <p class="why">How long the assistant stays armed after hearing its name before it goes back to
+    standby. Zero means it does not time out on its own.</p>
+    <p class="facts">default 0</p>
+  </dd>
+</dl>
+
+<h2 id="language">The language of the conversation</h2>
+<p>
+  The language box next to the microphone sets two things at once: what the recogniser expects to
+  hear, and which voice reads the answer back. It is a box of codes rather than a free-text field, and
+  the list is what <b>this machine reported</b> — the installed Windows voices and the languages the
+  recogniser can work with — so every option in it is something this machine can actually do. The
+  shipped default is <code>fr</code>.
+</p>
+<p>
+  If recognition keeps hearing the wrong language, this is the first setting to check, not the model
+  size. A recogniser told to expect one language will confidently mishear another.
+</p>
+<p>
+  <code>voice.whisper_language</code> is a separate, narrower thing: an override for the Whisper
+  recogniser alone, left empty so that Whisper is told to work out the language itself.
+</p>
+
+<h2 id="asr">How speech becomes words</h2>
+<p>
+  <code>voice.asr_engine</code> chooses the recogniser. The options and what each one means for your
+  audio:
+</p>
+<table>
+  <caption class="sr-only">The recognition engines</caption>
+  <thead><tr><th>value</th><th>what runs</th><th>where your voice goes</th></tr></thead>
+  <tbody>
+    <tr><td><code>auto</code></td>
+      <td>whatever this machine has, tried in a fixed order.</td>
+      <td>wherever the engine it picked lives. The bubble on the chip says which one it chose.</td></tr>
+    <tr><td><code>system</code></td>
+      <td>the recogniser built into Windows.</td>
+      <td>nowhere.</td></tr>
+    <tr><td><code>whisper</code> <span class="badge">default</span></td>
+      <td>Whisper, running on this machine's CPU, from weights already on this machine.</td>
+      <td>nowhere.</td></tr>
+    <tr><td><code>openai</code></td>
+      <td>a hosted recognition service.</td>
+      <td><b>to that service.</b> The audio of your voice is uploaded.</td></tr>
+    <tr><td><code>none</code></td>
+      <td>nothing. Speech is not recognised.</td>
+      <td>nowhere.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="whisper">The Whisper sizes</h3>
+<p>
+  <code>voice.whisper_model</code> picks which Whisper weights to use. Bigger is more accurate and
+  slower, and the difference is large enough to be the whole decision:
+</p>
+<ul>
+  <li><code>tiny</code> — the fastest, the least reliable, useful for testing the pipeline.</li>
+  <li><code>base</code> <span class="badge">default, and the only size shipped</span> — the one that
+    fits in a portable package.</li>
+  <li><code>small</code>, <code>medium</code>, <code>large-v3</code> — better on real speech, accents
+    and noisy rooms, at the cost of a much bigger download and a slower turn.</li>
+</ul>
+<p>
+  A row nearby is easy to confuse with this one, because both mention whisper. The row labelled
+  <b>recognition model name (remote)</b>, <code>voice.asr_model</code>, asks a recognition
+  <i>server</i> for a model by name — its shipped box reads <code>whisper-1</code> — and it decides
+  nothing about the weights this machine loads. <b>Whisper model (size)</b> is the row immediately
+  below it.
+</p>
+<div class="callout warn">
+  <p>
+    <b>Nothing is downloaded by itself.</b> The application will not fetch a model behind your back,
+    over a metered connection or in a background thread. If you choose a size whose weights are not on
+    this machine, the row tells you so and says how large it would be — around 75 MB for
+    <code>tiny</code>, 145 MB for <code>base</code>, 484 MB for <code>small</code>, 1.5 GB for
+    <code>medium</code> and 3.1 GB for <code>large-v3</code> — and recognition keeps using what is
+    actually there.
+  </p>
+  <p>
+    The weights live under <code>models\whisper\</code> in the data directory, or beside the
+    application in a portable package. Put a size there yourself and it is used; that is the whole
+    installation procedure for a bigger model.
+  </p>
+</div>
+<p>
+  <code>voice.whisper_threads</code> is how many CPU cores recognition may use. Recognition runs on
+  the CPU on purpose: the inference server already owns the graphics card, and a second resident model
+  there would push the first one out. Raise the thread count on a machine with cores to spare; lower
+  it if the rest of the desktop feels sluggish while you are talking.
+</p>
+
+<h2 id="vad">When you started, and when you stopped</h2>
+<p>
+  Between the microphone and the recogniser sits a small detector that decides where one utterance
+  ends. Its four settings are the difference between being interrupted mid-sentence and having a
+  cough sent to the model, and they are worth tuning on a real microphone:
+</p>
+<dl class="settings">
+  <dt><code>voice.vad_threshold</code></dt>
+  <dd><p class="why">How loud sound has to be to count as speech. Raise it in a noisy room; lower it
+    if you speak quietly and the assistant never notices.</p>
+    <p class="facts">default 0.03</p></dd>
+  <dt><code>voice.vad_open_ms</code></dt>
+  <dd><p class="why">How long it has to be clearly speech before the microphone is considered open.
+    It is what stops a door slam from starting an utterance.</p>
+    <p class="facts">default 180 ms</p></dd>
+  <dt><code>voice.vad_min_speech_ms</code></dt>
+  <dd><p class="why">How short a sound can be and still count as an utterance at all. Below this, it
+    was probably a noise.</p>
+    <p class="facts">default 350 ms</p></dd>
+  <dt><code>voice.vad_hangover_ms</code></dt>
+  <dd><p class="why">How long to keep listening after the sound stops, so a pause inside a sentence
+    does not cut you off. This is the one to raise if your answers get truncated mid-thought.</p>
+    <p class="facts">default 1500 ms</p></dd>
+  <dt><code>voice.max_segment_ms</code></dt>
+  <dd><p class="why">The longest single utterance that gets sent for recognition. A longer breath of
+    speech is cut at this point rather than dropped.</p>
+    <p class="facts">default 15000 ms</p></dd>
+</dl>
+
+<h2 id="tts">The voice that answers</h2>
+<p>
+  <code>voice.tts_engine</code> chooses how the answer is spoken. <code>piper</code>
+  <span class="badge">default</span> reads it with a local neural voice: it runs on your CPU, nothing
+  leaves the machine, and it sounds the same whatever Windows happens to have installed.
+  <code>system</code> uses the voices already installed in Windows — nothing to install at all, and the
+  quality is what your installation has. <code>openai</code> sends the answer text to a hosted service
+  and gets audio back; <code>none</code> means answers stay on screen. <code>voice.auto_speak</code>
+  decides whether an answer is read out at all.
+</p>
+<p>
+  While the conversation language is French, the voice reads digits as prose: <code>16h30</code>
+  spoken as <em>seize heures trente</em>, a date spoken as its date, a price as a price. It runs
+  only for French, and <code>voice.french_speech</code> turns it off. What changes is only the
+  sentence the voice is handed — the answer on screen and in the history keeps its digits exactly
+  as written.
+</p>
+<p>
+  <code>voice.tts_voice</code> names a specific voice, and the names belong to the engine: a Windows
+  voice is "Microsoft Hortense Desktop" and a Piper voice is "fr_FR-siwis-medium".
+  <code>voice.tts_rate</code> and <code>voice.tts_volume</code> are what they say. Leave the name empty
+  to get the voice that speaks the language you picked; a name that this machine does not have is a
+  name nothing will match, which is why the language box rather than this field is the usual way to
+  change how it sounds.
+</p>
+
+<h3 id="piper">The Piper voices</h3>
+<p>
+  Piper needs one file per voice, about 63 MB each, and the product names two:
+  <code>fr_FR-siwis-medium</code> for French and <code>en_US-lessac-medium</code> for English. A
+  portable package carries both beside the application — every build of
+  <code>scripts/package.ps1</code> stages them unless it was asked with <code>-NoPiper</code> — and
+  any other install needs them in your data directory, once. The language box picks between them, so
+  nothing has to be named for either one to work.
+</p>
+<div class="callout warn">
+  <p>
+    <b>Nothing is downloaded by itself</b>, here as with Whisper. If the voices are not on this machine
+    the settings row says which half is missing — the synthesiser in the build, or the voice files on
+    disk — and says what to run. It does not fall back to the Windows voice behind your back: an engine
+    you did not choose making the sound is worse than no sound.
+  </p>
+  <p>
+    The voices live under <code>models\piper\</code> in the data directory, or beside the application in
+    a portable package. <code>scripts\fetch-piper-voices.py</code> puts them there; putting them there
+    yourself is the same thing. Each voice is two files, <code>&lt;name&gt;.onnx</code> and
+    <code>&lt;name&gt;.onnx.json</code>, and a voice with only one of them is not used.
+  </p>
+</div>
+
+<h2 id="restart">Which voice settings need a restart</h2>
+<p>
+  The microphone device, the sample rate, the frame size, the pre-roll, the Whisper size and thread
+  count, the narrow <code>whisper_language</code> pin — its own row, not the conversation language
+  below — the recognition timeout and the paths to <code>ffmpeg</code> and PowerShell are read
+  once, when the pipeline is built. Changing one of them is saved as a plan for the next start, and the
+  settings panel says so on the row and offers <b>restart now</b>. The language, the wake and sleep
+  words, the detector thresholds and the speech output settings take effect on the next turn — with one
+  cost worth knowing: switching <i>to</i> Piper loads a voice, which takes about four seconds once, and
+  the answer that triggered the switch is the one that waits. Every answer after it does not.
+</p>
+
+<h2 id="bad">If recognition is poor</h2>
+<ol>
+  <li>Check the language box first. It is the most common cause of confident nonsense.</li>
+  <li>Check which engine the chip says is in use — <code>system</code> and <code>whisper</code> behave
+    very differently, and an <code>auto</code> setting may have picked the one you did not expect.</li>
+  <li>Check the Whisper size row: if it warns that the weights are not on this machine, the size you
+    chose is not the size running.</li>
+  <li>Then tune the detector: <code>voice.vad_threshold</code> for the room,
+    <code>voice.vad_hangover_ms</code> for being cut off.</li>
+  <li>Finally the microphone itself: <code>voice.capture_device</code> names which device to open, and
+    empty means the system default. If Windows is picking a webcam microphone and you are speaking
+    into a desk one, that is the setting.</li>
+</ol>
+<p>
+  The exact limits and defaults of every row named here are in
+  <a href="settings.html">the settings reference</a>, and the bubble on each row in the panel says the
+  same thing in one sentence.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

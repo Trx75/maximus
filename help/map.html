@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximus help — the map: your corpus drawn as galaxies of stars, one hue per galaxy</title>
+<meta name="description" content="The map chip draws the same corpus the documents panel manages: one star per indexed file, gathered by a clustering into galaxies, links inside a galaxy where the vectors agree, one rainbow hue per galaxy — violet the largest, reddening to the smallest — grey field stars where the clustering found none, plus the search of meaning with a cosine floor you type (the box opens at 0.55) and a reset beside search that lifts the whole filter in one press, the display cap (default 1000), the four projections (galaxies by default) and the full-screen posture.">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%2314625d'/></svg>">
+</head>
+<body>
+<nav class="sitenav"><b>Maximus help</b><div>
+<a href="index.html">Overview</a>
+<a href="engine.html">Engine</a>
+<a href="voice.html">Voice</a>
+<a href="memory.html">Memory</a>
+<a href="dream.html">Dream</a>
+<a href="documents.html">Documents</a>
+<a href="map.html">Map</a>
+<a href="history.html">History</a>
+<a href="jobs.html">Jobs</a>
+<a href="skills.html">Skills</a>
+<a href="tools.html">Tools</a>
+<a href="privacy.html">Privacy</a>
+<a href="settings.html">Every setting</a>
+<a href="about.html">About</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+</div></nav>
+
+<main>
+<p class="eyebrow">the corpus, drawn</p>
+<h1>The map of your corpus</h1>
+
+<p>
+  The <b>map</b> chip sits immediately right of the <b>documents</b> chip, and it draws the very
+  same files that panel manages — the same corpus, seen as where their vectors actually sit. One
+  star per indexed file, and the backend's clustering gathers those stars into <b>galaxies</b>:
+  files whose vectors read alike land in one galaxy, and a link runs between two stars of the
+  same galaxy when their vectors read alike (the links are real cosines of the stored vectors,
+  not guesses from coordinates). Between galaxies no thread is drawn — the way two galaxies sit
+  apart already says how far their files stand. A <b>grey field star</b> is a file the clustering
+  found semantic-free: in the sky, outside every galaxy. No star means anything the index has no
+  row for. Both chips appear only while the retrieval layer of this
+  build is on; with that layer off there is no corpus to draw, and there are no chips. Everything
+  about the folders themselves — adding them, walking them, indexing, every file's own page, the
+  night clock — is on <a href="documents.html">your documents</a>; this page is only the drawing.
+</p>
+<p>
+  Clicking a star hands that file to the application your Windows binds to its extension — the
+  one press on this page that starts anything outside this window — and the backend answers with
+  its own sentence about the hand-off. Nothing else here opens, moves or writes a file.
+</p>
+
+<h2 id="colour">What the colours mean: one hue per galaxy</h2>
+<p>
+  A star's colour says <b>which galaxy the clustering found it in</b> — not which folder it came
+  from, and not how far it sits. The backend groups the files into communities and <b>the rainbow
+  is stepped by that count</b>: K galaxies get K hues, walked along the whole violet-to-red
+  ladder — <b>the biggest galaxy wears violet</b> and the hues redden one step per galaxy toward
+  the smallest. The number of steps is the clustering's own count, never a palette invented for
+  the picture: two files in one galaxy wear one colour, and files in different galaxies differ by
+  exactly one step of that ladder.
+</p>
+<p>
+  <b>Grey is the field.</b> A grey star is a file the clustering refused to place in any galaxy —
+  a statement about the vectors, not about the file: a stray note or an odd one out reads grey
+  honestly. The stats line prints the frame's own counts beside the claim — as in
+  <i>3 galaxies, 6 field stars</i> — and those counts stand for the <b>whole corpus</b>, so
+  changing the cap, the floor or the search narrows the picture without inventing a smaller sky.
+  And when no clustering ran at all — a collection below five files has no neighbourhood to
+  cluster, or the clustering declined — <b>every star is grey</b>, and neither the stats line nor
+  a star's tip names any galaxy, rather than claiming a confident zero.
+</p>
+<p>
+  Hovering a star adds its galaxy (<i>galaxy 2 of 3</i>, counting from the biggest galaxy, which
+  is 1 — the same order the colour ladder walks) and its own distance number to its tip. The distance still rides the frame and the tip
+  still prints it for you to check, but since the colour ruling it <b>paints nothing</b>: the
+  colour is the community now. A link is drawn blending the colours of its two stars, so a line
+  always says which galaxy it joins. Everything the colour reads was computed inside this
+  application by the same local model the indexer uses — nothing leaves the machine to make a
+  star violet, gold or grey.
+</p>
+
+<h2 id="cap">How many stars: the cap</h2>
+<p>
+  The <b>cap</b> box says how many files the map may draw. It is a <b>display cap, never a
+  filter</b>: more stars than this is a hairball, so the map cuts its own picture — and when the
+  corpus is larger than the picture, the stats line says so in words rather than letting you
+  count missing stars yourself. The galaxies and the field are counted over the whole corpus
+  whatever the cap draws, and closing the drawer forgets the number; opening it again asks the
+  default — <b>1000</b>, the number raised from 200 on your own ask — and the box itself opens
+  empty, because an empty box is not a zero: it is the default speaking.
+</p>
+
+<h2 id="projection">The projection: galaxies, pca, t-SNE or UMAP</h2>
+<p>
+  The dropdown left of the cap chooses <b>how</b> the stars are placed. <b>galaxies</b> is what a
+  fresh drawer asks for: each galaxy the clustering found is positioned as its own cluster by a
+  force layout — galaxies that share many similar files sit closer, unrelated ones drift apart —
+  and inside every galaxy the stars keep their relative spread from the unfolding (UMAP) of the
+  vectors. <b>pca</b> is the plain linear one (fast, and the honest fallback), <b>tsne</b> and
+  <b>umap</b> unfold the whole cloud without galaxies. The stats line names the projection that
+  <i>actually</i> drew the picture only when it differs from the one you chose — so a cloud below
+  five files, which has no galaxy to find, answers "drawn by pca" plainly, and a build that does
+  not carry the clustering, t-SNE or UMAP libraries answers with a refusal sentence naming what
+  is missing instead of a stack of numbers. Changing the projection re-asks and moves the stars;
+  in the galaxies posture the webs stay inside their galaxy, and with the other three projections
+  the links stay the same cosines across the whole cloud. The galaxy colours are a corpus fact —
+  re-projection repaints nothing.
+</p>
+
+<h2 id="map-search">Searching it by meaning</h2>
+<p>
+  The keywords box left of <b>expand</b> is the search here that reads meaning rather than file
+  names. Your words travel through the <b>same local embedding model the indexer uses</b> —
+  never the chat model, and nothing leaves the machine — and every file already in the
+  collection is ranked against them. It is a display filter over this map and nothing more: it
+  indexes nothing, adds nothing, opens nothing.
+</p>
+<p>
+  The panel then answers with receipts, not with confidence: how many files were ranked and the
+  <b>best cosine it saw</b>, printed beside the claim. There is deliberately no cutoff chosen
+  for you — measured good matches and bad ones overlap on real corpora, so the number is shown
+  and the judgement stays yours. A small best cosine with a confident-looking picture means
+  exactly that: the closest things in your corpus to that word. While a search stands, the cap
+  cuts the <i>least-relevant tail</i>. The galaxies are not redrawn around your words — the
+  clustering is a fact about the corpus, not about the search — so the picture narrows to the
+  ranked files and each keeps the colour of the galaxy it belongs to. The <b>reset</b> button
+  beside <b>search</b> lifts the whole filter in one press: it empties the keywords box, puts the
+  floor box back at the 0.55 it opens with, and redraws the plain map — and while a fresh drawer
+  has nothing to reset, the button waits greyed where your hand can find it. Emptying the box and
+  pressing <b>search</b> again lifts the filter too; closing the drawer forgets it all at once.
+</p>
+<p>
+  These presses — <b>search</b>, <b>reset</b>, the projection dropdown, the cap's <b>set</b> —
+  each ask the whole read again: one scroll of every point, then the layout recomputed. While the
+  answer is in flight, the panel says so at the top of the sky — a <b>rebuilding the view</b>
+  line beside a pulsing dot — and it is honest about the pixels: the stars underneath it are the
+  <b>previous</b> answer, until the new map lands. No blanked screen and no half-drawn guess. And
+  no wait is claimed that nobody asked for: the line shows only while this window is waiting on
+  one of its own presses, and never while the drawer is still waiting for its very first map —
+  that wait already has its own sentence.
+</p>
+<p>
+  The small box between the keywords and <b>search</b> is where that judgement becomes yours:
+  type a <b>minimum cosine</b> there and the map draws only the files that sit <i>at or above</i>
+  that cosine to your words — so the number of plotted files at the bottom of the stats line
+  finally answers your filter, not just the cap. The machine picks the number for you never: the
+  box opens at <b>0.55</b> because that default was set on the row, not chosen for you, an empty
+  box is no floor (and <b>reset</b> puts the 0.55 back), and the floor you type must sit between
+  <b>-1</b> and <b>1</b>, the cosine's own domain. While a floor stands, the stats line prints both cuts apart — how many
+  files cleared your cosine, and the cap's own sentence when it still had to cut — so the
+  arithmetic stays checkable. And if nothing in the collection reaches your floor, the map comes
+  back <b>empty with that sentence</b> ("lower the floor or change the words"), never with a
+  blame-the-index excuse. Closing the drawer forgets a typed floor with everything else, and the
+  box opens at 0.55 again.
+</p>
+
+<h2 id="expand">Widening the map</h2>
+<p>
+  <b>expand</b> paints the very same frame over the whole application surface and <b>collapse</b>
+  puts the drawer back; neither press asks anything of the backend, and everything pending —
+  approval cards, message bubbles — stays on top of a full-screen map.
+</p>
+
+<h2 id="moving-the-view">Moving the view, and the spin</h2>
+<p>
+  Drag to turn the sky, wheel to come closer. The slow auto-rotation is the drawer's greeting:
+  it waits the moment you move the view yourself — the hand is the switch — and closing and
+  reopening the drawer brings the greeting back. Nothing about moving the view asks anything of
+  the backend; the positions on the screen are the ones the backend computed.
+</p>
+
+<h2 id="never">What the map never does</h2>
+<p>
+  Nothing on this page writes to, renames, moves or deletes a file, and nothing here adds or
+  removes anything from the index. The cap, the projection, the meaning search, the <b>reset</b>
+  beside it, the cosine floor, the colours and <b>expand</b> are all display: they change this
+  window's picture and nothing
+  else, and closing
+  the drawer forgets all of them at once. The one press that reaches outside this window is the
+  star click, and it opens that file with the Windows application <i>you</i> bound to its
+  extension — never anything else, and the choice of program is your Windows', not this
+  application's. Removing rows and vectors is a two-press job on the documents page
+  (<a href="documents.html#remove">removing a folder</a>), never here; what the copies question
+  is on <a href="privacy.html">privacy</a>.
+</p>
+<p>
+  The dials behind all of this are described in the settings reference — see
+  <a href="settings.html">every setting</a> — and when a chip disappears or a search prints a
+  small cosine, <a href="troubleshooting.html">troubleshooting</a> has the shapes.
+</p>
+</main>
+
+<footer>
+  This help is the one that shipped with this copy of Maximus: it opens from the application's own
+  folder, with no network and nothing to install. If the words here and the buttons on the screen
+  disagree, the screen is right and this page is out of date.
+</footer>
+<script src="help.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# --- Python -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node / Vite --------------------------------------------------------------
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# --- Rust / Tauri -------------------------------------------------------------
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# --- Packaging (M7) -----------------------------------------------------------
+# The `dist/` pattern above already matches this one at any depth — it holds the
+# PyInstaller sidecar, the generated notices and the staged portable directory.
+# Listed so nobody reads it as a stray Vite output and deletes it by accident.
+dist/
+dist/portable/
+# `scripts/package.ps1` and PyInstaller write the intermediate sidecar here; it is
+# rebuilt from source every run, so tracking it would only make a diff lie.
+build/
+
+# --- Strays a run leaves at the repository root -------------------------------
+# A screenshot taken by an ad-hoc probe run, and the directory the NVIDIA driver
+# drops next to the cwd of a GPU process. Neither is read by anything.
+shot.png
+NVIDIA Corporation/
+# Screenshots an earlier browser-tool session left at the top of `backend/` — five
+# files, 1.5 MB each, referenced by nothing in the tree. They stay on disk; they are
+# not source. Deliberately scoped to that one directory, so a real image fixture under
+# `backend/tests/` is still tracked.
+backend/*.png
+
+# --- Secrets ------------------------------------------------------------------
+# scripts/dev.ps1 writes a per-launch IPC session token here. Never commit it,
+# and never log it (backend/maximus/diagnostics/logging_setup.py scrubs it too).
+.env
+.env.local
+.env.*.local
+
+# --- Writable user data (resources stay read-only, data never goes in git) -----
+data/
+logs/
+*.log
+
+# --- Scratch from interactive tooling ----------------------------------------
+# The Playwright MCP server drops page snapshots and console logs next to whatever
+# it was driven from, and playwright-cli writes `.playwright-cli\page-*.yml` into its
+# cwd the same way (measured: `open` writes one per navigation). Nothing in the
+# product reads either.
+.playwright-mcp/
+.playwright-cli/
+
+# --- Editors / OS -------------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
