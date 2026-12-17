@@ -15,7 +15,11 @@ This project has been entirely written by Claude code using Strata inference eng
 
 It is recommended to use it with Strata inference engine and a model sized for your system capabilities plus the Qdrant vector database engine running in Docker.
 
+<<<<<<< HEAD
 # Whar's next ?
+=======
+# What's next ?
+>>>>>>> ed304f4 (Maximus — initial public tree)
 
 This project is intended to be forked and start a new life on its own (with you !)
 I won't maintain but maybe I will accept PRs.
