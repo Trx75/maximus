@@ -11,14 +11,14 @@ server — and Maximus sends your conversation and your tool calls there, and no
 
 ![The main window: the animated core and its telemetry beside the conversation, with the panel chips along the top](images/Main_window.png)
 
-This project has been entirely written by Claude code using Strata inference engine and the Qwen3.8 Flash Next model (IQ3_s) under my specification and a lot of iteration and tests.
+This project has been entirely written by Claude code using Strata inference engine and the Qwen3.8 Flash Next model (IQ3_s) under my specifications and a lot of iteration and tests.
 
 It is recommended to use it with Strata inference engine and a model sized for your system capabilities plus the Qdrant vector database engine running in Docker.
 
 # What's next ?
 
 This project is intended to be forked and start a new life on its own (with you !)
-I won't maintain but maybe I will accept PRs.
+I won't maintain or update it but maybe I will accept PRs.
 
 ## What is in the box
 
